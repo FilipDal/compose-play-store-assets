@@ -1,0 +1,59 @@
+<resources>
+    <string name="app_name">Compose Play Store Assets</string>
+
+    <string name="nav_dashboard">Panel</string>
+    <string name="nav_transactions">Movimientos</string>
+
+    <string name="dashboard_title">Resumen</string>
+    <string name="dashboard_greeting">Buenos días, Alex</string>
+    <string name="dashboard_balance">Saldo total</string>
+    <string name="dashboard_income">Ingresos</string>
+    <string name="dashboard_expense">Gastos</string>
+    <string name="dashboard_recent">Actividad reciente</string>
+    <string name="dashboard_month_spend">Gastos esta semana</string>
+    <string name="dashboard_see_all">Ver todo</string>
+
+    <string name="transactions_title">Movimientos</string>
+    <string name="tx_filter_all">Todos</string>
+    <string name="tx_filter_income">Ingresos</string>
+    <string name="tx_filter_expense">Gastos</string>
+
+    <string name="tx_title_1">Supermercado</string>
+    <string name="tx_title_2">Salario mensual</string>
+    <string name="tx_title_3">Netflix</string>
+    <string name="tx_title_4">Cafetería</string>
+    <string name="tx_title_5">Alquiler del piso</string>
+    <string name="tx_title_6">Viaje en Uber</string>
+    <string name="tx_title_7">Pedido de Amazon</string>
+    <string name="tx_title_8">Cuota del gimnasio</string>
+    <string name="tx_title_9">Factura de la luz</string>
+    <string name="tx_title_10">Cena en restaurante</string>
+    <string name="tx_title_11">Pago freelance</string>
+    <string name="tx_title_12">Farmacia</string>
+
+    <string name="tx_category_food">Comida y bebida</string>
+    <string name="tx_category_salary">Salario</string>
+    <string name="tx_category_entertainment">Entretenimiento</string>
+    <string name="tx_category_rent">Vivienda</string>
+    <string name="tx_category_transport">Transporte</string>
+    <string name="tx_category_shopping">Compras</string>
+    <string name="tx_category_utilities">Servicios</string>
+    <string name="tx_category_health">Salud</string>
+
+    <string name="date_today">Hoy</string>
+    <string name="date_yesterday">Ayer</string>
+    <string name="date_this_week">Esta semana</string>
+    <string name="date_earlier">Anteriores</string>
+
+    <string name="detail_title">Detalles del movimiento</string>
+    <string name="detail_merchant">Comercio</string>
+    <string name="detail_account">Cuenta</string>
+    <string name="detail_note">Nota</string>
+    <string name="detail_status">Estado</string>
+    <string name="detail_status_posted">Registrado</string>
+    <string name="detail_note_sample">Pagado con la tarjeta de débito principal</string>
+    <string name="detail_account_main">Cuenta corriente principal</string>
+    <string name="detail_mark_reviewed">Marcar como revisado</string>
+    <string name="detail_delete">Eliminar movimiento</string>
+    <string name="action_back">Atrás</string>
+</resources>

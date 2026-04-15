@@ -1,0 +1,59 @@
+<resources>
+    <string name="app_name">Compose Play Store Assets</string>
+
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_transactions">Transactions</string>
+
+    <string name="dashboard_title">Overview</string>
+    <string name="dashboard_greeting">Good morning, Alex</string>
+    <string name="dashboard_balance">Total balance</string>
+    <string name="dashboard_income">Income</string>
+    <string name="dashboard_expense">Expenses</string>
+    <string name="dashboard_recent">Recent activity</string>
+    <string name="dashboard_month_spend">Spending this week</string>
+    <string name="dashboard_see_all">See all</string>
+
+    <string name="transactions_title">Transactions</string>
+    <string name="tx_filter_all">All</string>
+    <string name="tx_filter_income">Income</string>
+    <string name="tx_filter_expense">Expenses</string>
+
+    <string name="tx_title_1">Groceries</string>
+    <string name="tx_title_2">Monthly salary</string>
+    <string name="tx_title_3">Netflix</string>
+    <string name="tx_title_4">Coffee shop</string>
+    <string name="tx_title_5">Apartment rent</string>
+    <string name="tx_title_6">Uber ride</string>
+    <string name="tx_title_7">Amazon order</string>
+    <string name="tx_title_8">Gym membership</string>
+    <string name="tx_title_9">Electricity bill</string>
+    <string name="tx_title_10">Restaurant dinner</string>
+    <string name="tx_title_11">Freelance payment</string>
+    <string name="tx_title_12">Pharmacy</string>
+
+    <string name="tx_category_food">Food &amp; drinks</string>
+    <string name="tx_category_salary">Salary</string>
+    <string name="tx_category_entertainment">Entertainment</string>
+    <string name="tx_category_rent">Housing</string>
+    <string name="tx_category_transport">Transport</string>
+    <string name="tx_category_shopping">Shopping</string>
+    <string name="tx_category_utilities">Utilities</string>
+    <string name="tx_category_health">Health</string>
+
+    <string name="date_today">Today</string>
+    <string name="date_yesterday">Yesterday</string>
+    <string name="date_this_week">This week</string>
+    <string name="date_earlier">Earlier</string>
+
+    <string name="detail_title">Transaction details</string>
+    <string name="detail_merchant">Merchant</string>
+    <string name="detail_account">Account</string>
+    <string name="detail_note">Note</string>
+    <string name="detail_status">Status</string>
+    <string name="detail_status_posted">Posted</string>
+    <string name="detail_note_sample">Paid with main debit card</string>
+    <string name="detail_account_main">Main checking</string>
+    <string name="detail_mark_reviewed">Mark as reviewed</string>
+    <string name="detail_delete">Delete transaction</string>
+    <string name="action_back">Back</string>
+</resources>

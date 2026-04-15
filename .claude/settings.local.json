@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew :sample-app:tasks --group=\"play store assets\")",
+      "Bash(./gradlew :sample-app:dependencies --configuration kspPlayStoreAssetsUnitTest)",
+      "Bash(./gradlew :sample-app:dependencies)",
+      "Bash(./gradlew :sample-app:dependencies --configuration kspTestPlayStoreAssets)",
+      "Bash(./gradlew :sample-app:testDebugUnitTest --dry-run)",
+      "Bash(./gradlew :sample-app:generatePlayStoreAssets)",
+      "Bash(./gradlew :sample-app:dependencies --configuration kspPlayStoreAssetsUnitTestKotlinProcessorClasspath)",
+      "Bash(./gradlew :sample-app:dependencies --configuration kspPlayStoreAssetsKotlinProcessorClasspath)",
+      "Bash(./gradlew :sample-app:dependencies --configuration kspDebugUnitTestKotlinProcessorClasspath)",
+      "Bash(./gradlew :sample-app:dependencies --configuration kspDebugKotlinProcessorClasspath)",
+      "Bash(./gradlew :sample-app:dependencies --configuration kspPlayStoreAssetsUnitTestKotlinProcessorClasspath --info)",
+      "Bash(./gradlew :sample-app:kspPlayStoreAssetsUnitTestKotlin --info)",
+      "Bash(./gradlew :sample-app:kspPlayStoreAssetsUnitTestKotlin)",
+      "Bash(./gradlew :sample-app:test --dry-run)",
+      "Bash(./gradlew :sample-app:check --dry-run)",
+      "Bash(./gradlew clean *)"
+    ]
+  }
+}

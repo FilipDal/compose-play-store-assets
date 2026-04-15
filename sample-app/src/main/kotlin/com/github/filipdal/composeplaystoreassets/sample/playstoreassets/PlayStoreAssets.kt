@@ -1,0 +1,175 @@
+package com.github.filipdal.composeplaystoreassets.sample.playstoreassets
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.github.filipdal.composeplaystoreassets.PlayStoreAsset
+import com.github.filipdal.composeplaystoreassets.sample.SampleApp
+import com.github.filipdal.composeplaystoreassets.sample.Screen
+import com.github.filipdal.composeplaystoreassets.ui.components.DeviceMockup
+import com.github.filipdal.composeplaystoreassets.ui.model.DisplayConfig
+import com.github.filipdal.composeplaystoreassets.ui.model.FrameConfig
+
+private val phoneFrame: FrameConfig = FrameConfig(
+    frameColor = Color.Black,
+    frameThickness = 12.dp,
+    frameCornerRadius = 36.dp,
+    shadowSize = 24.dp,
+    shadowOffset = DpOffset(4.dp, 4.dp),
+    shadowColor = Color.Black.copy(alpha = 0.25f)
+)
+
+private val tabletFrame: FrameConfig = FrameConfig(
+    frameColor = Color.Black,
+    frameThickness = 36.dp,
+    frameCornerRadius = 48.dp,
+    shadowSize = 24.dp,
+    shadowOffset = DpOffset(12.dp, 12.dp),
+    shadowColor = Color.Black.copy(alpha = 0.25f)
+)
+
+@PlayStoreAsset(name = "dashboard_phone")
+@Preview(widthDp = 1080, heightDp = 1920)
+@Composable
+fun PlayStoreDashboardScreenPhone() {
+    Box(
+        modifier = Modifier
+            .background(Color(0xFFF0ECE1))
+            .fillMaxSize()
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 64.dp)
+    ) {
+        Text(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(
+                    horizontal = 64.dp,
+                    vertical = 48.dp
+                ),
+            text = "Keep your finance under control.\n\nNever miss\na payment.",
+            color = Color.Black,
+            textAlign = TextAlign.Start,
+            fontSize = 92.sp,
+            lineHeight = 120.sp
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(y = 240.dp, x = 80.dp)
+                .fillMaxWidth()
+        ) {
+            DeviceMockup(
+                modifier = Modifier
+                    .fillMaxWidth(fraction = 0.6f)
+                    .align(Alignment.Center)
+                    .rotate(25f),
+                displayConfig = DisplayConfig.Phone,
+                frameConfig = phoneFrame
+            ) {
+                SampleApp(Screen.Transactions)
+            }
+            DeviceMockup(
+                modifier = Modifier
+                    .fillMaxWidth(fraction = 0.6f)
+                    .align(Alignment.Center)
+                    .offset(y = 180.dp, x = 120.dp)
+                    .rotate(45f),
+                displayConfig = DisplayConfig.Phone,
+                frameConfig = phoneFrame
+            ) {
+                SampleApp(Screen.Dashboard)
+            }
+        }
+    }
+}
+
+@PlayStoreAsset(name = "transactions_detail_phone")
+@Preview(widthDp = 1080, heightDp = 1920)
+@Composable
+fun PlayStoreTransactionsDetailScreenPhone() {
+    Column(
+        modifier = Modifier
+            .background(Color(0xFFB4D9EF))
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 64.dp)
+    ) {
+        Text(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(
+                    horizontal = 64.dp,
+                    vertical = 48.dp
+                ),
+            text = "Keep your finance under control.",
+            color = Color.Black,
+            textAlign = TextAlign.Center,
+            fontSize = 92.sp,
+            lineHeight = 120.sp
+        )
+        DeviceMockup(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .fillMaxWidth(fraction = 0.8f),
+            displayConfig = DisplayConfig.Phone,
+            frameConfig = phoneFrame
+        ) {
+            SampleApp(Screen.TransactionDetail(1))
+        }
+    }
+}
+
+@PlayStoreAsset(name = "dashboard_tablet10")
+@Preview(widthDp = 1080, heightDp = 1920)
+@Composable
+fun PlayStoreHomeScreenTablet10() {
+    Column(
+        modifier = Modifier
+            .background(Color(0xFFC1E1C1))
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 64.dp)
+    ) {
+        Text(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(
+                    horizontal = 64.dp,
+                    vertical = 48.dp
+                ),
+            text = "Keep your finance under control.",
+            color = Color.Black,
+            textAlign = TextAlign.Center,
+            fontSize = 92.sp,
+            lineHeight = 120.sp
+        )
+        DeviceMockup(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .fillMaxWidth(fraction = 0.8f),
+            displayConfig = DisplayConfig.Tablet10,
+            frameConfig = tabletFrame
+        ) {
+            SampleApp(Screen.Dashboard)
+        }
+    }
+}

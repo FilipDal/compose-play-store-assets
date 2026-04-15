@@ -1,0 +1,59 @@
+<resources>
+    <string name="app_name">Compose Play Store Assets</string>
+
+    <string name="nav_dashboard">Přehled</string>
+    <string name="nav_transactions">Transakce</string>
+
+    <string name="dashboard_title">Přehled</string>
+    <string name="dashboard_greeting">Dobré ráno, Alexi</string>
+    <string name="dashboard_balance">Celkový zůstatek</string>
+    <string name="dashboard_income">Příjmy</string>
+    <string name="dashboard_expense">Výdaje</string>
+    <string name="dashboard_recent">Poslední aktivita</string>
+    <string name="dashboard_month_spend">Výdaje tento týden</string>
+    <string name="dashboard_see_all">Zobrazit vše</string>
+
+    <string name="transactions_title">Transakce</string>
+    <string name="tx_filter_all">Vše</string>
+    <string name="tx_filter_income">Příjmy</string>
+    <string name="tx_filter_expense">Výdaje</string>
+
+    <string name="tx_title_1">Nákup potravin</string>
+    <string name="tx_title_2">Měsíční mzda</string>
+    <string name="tx_title_3">Netflix</string>
+    <string name="tx_title_4">Kavárna</string>
+    <string name="tx_title_5">Nájem bytu</string>
+    <string name="tx_title_6">Jízda Uberem</string>
+    <string name="tx_title_7">Objednávka z Amazonu</string>
+    <string name="tx_title_8">Členství v posilovně</string>
+    <string name="tx_title_9">Účet za elektřinu</string>
+    <string name="tx_title_10">Večeře v restauraci</string>
+    <string name="tx_title_11">Platba za freelance</string>
+    <string name="tx_title_12">Lékárna</string>
+
+    <string name="tx_category_food">Jídlo a pití</string>
+    <string name="tx_category_salary">Mzda</string>
+    <string name="tx_category_entertainment">Zábava</string>
+    <string name="tx_category_rent">Bydlení</string>
+    <string name="tx_category_transport">Doprava</string>
+    <string name="tx_category_shopping">Nákupy</string>
+    <string name="tx_category_utilities">Služby</string>
+    <string name="tx_category_health">Zdraví</string>
+
+    <string name="date_today">Dnes</string>
+    <string name="date_yesterday">Včera</string>
+    <string name="date_this_week">Tento týden</string>
+    <string name="date_earlier">Dříve</string>
+
+    <string name="detail_title">Detail transakce</string>
+    <string name="detail_merchant">Obchodník</string>
+    <string name="detail_account">Účet</string>
+    <string name="detail_note">Poznámka</string>
+    <string name="detail_status">Stav</string>
+    <string name="detail_status_posted">Zaúčtováno</string>
+    <string name="detail_note_sample">Zaplaceno hlavní debetní kartou</string>
+    <string name="detail_account_main">Hlavní běžný účet</string>
+    <string name="detail_mark_reviewed">Označit jako zkontrolované</string>
+    <string name="detail_delete">Smazat transakci</string>
+    <string name="action_back">Zpět</string>
+</resources>
