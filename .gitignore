@@ -31,3 +31,8 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Ticket factory (ticket data and engineer worktrees stay local)
+.factory/
+.claude/worktrees/
+.claude/settings.local.json
