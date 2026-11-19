@@ -2,9 +2,9 @@
 subprojects {
     configurations.all {
         resolutionStrategy.dependencySubstitution {
-            substitute(module("com.github.filipdal.composeplaystoreassets:compose-play-store-assets"))
+            substitute(module("io.github.filipdal.composeplaystoreassets:compose-play-store-assets"))
                 .using(project(":compose-play-store-assets"))
-            substitute(module("com.github.filipdal.composeplaystoreassets:compose-play-store-assets-processor"))
+            substitute(module("io.github.filipdal.composeplaystoreassets:compose-play-store-assets-processor"))
                 .using(project(":compose-play-store-assets-processor"))
         }
     }

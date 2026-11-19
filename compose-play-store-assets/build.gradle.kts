@@ -1,6 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-group = "com.github.filipdal.composeplaystoreassets"
+group = "io.github.filipdal.composeplaystoreassets"
 version = "0.0.1"
 
 plugins {
@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.github.filipdal.composeplaystoreassets"
+    namespace = "io.github.filipdal.composeplaystoreassets"
     compileSdk = 36
 
     defaultConfig {

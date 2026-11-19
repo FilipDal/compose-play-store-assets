@@ -49,7 +49,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
-    id("com.github.filipdal.composePlayStoreAssets")
+    id("io.github.filipdal.composePlayStoreAssets")
 }
 ```
 
