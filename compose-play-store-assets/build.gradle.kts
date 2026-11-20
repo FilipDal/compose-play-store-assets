@@ -20,6 +20,17 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
+    testOptions {
+        unitTests {
+            // Robolectric screenshot tests need merged Android resources.
+            isIncludeAndroidResources = true
+            all { test ->
+                // Roborazzi only renders and writes images when a task type is set.
+                test.systemProperty("roborazzi.test.record", "true")
+            }
+        }
+    }
 }
 
 kotlin {
@@ -36,4 +47,7 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
 }
