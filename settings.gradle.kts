@@ -25,5 +25,5 @@ rootProject.name = "ComposePlayStoreAssets"
 include(
     ":sample-app",
     ":compose-play-store-assets",
-    ":compose-play-store-assets-processor",
+    ":compose-play-store-assets-renderer",
 )

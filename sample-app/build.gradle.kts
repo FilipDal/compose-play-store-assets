@@ -1,9 +1,9 @@
+import com.android.build.api.variant.HostTestBuilder
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
     id("io.github.filipdal.composePlayStoreAssets")
 }
 
@@ -31,6 +31,14 @@ kotlin {
     }
 }
 
+// AGP 9 creates unit tests only for the tested build type (debug). The sample also runs them for
+// release, to show that the Play Store assets plugin stays out of every variant's own tests.
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { variant ->
+        variant.hostTests[HostTestBuilder.UNIT_TEST_TYPE]?.enable = true
+    }
+}
+
 dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.activity.compose)
@@ -41,4 +49,7 @@ dependencies {
     implementation(libs.compose.material.icons)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
+
+    // The sample's own unit tests, standing in for a real consumer's tests.
+    testImplementation(libs.junit)
 }
