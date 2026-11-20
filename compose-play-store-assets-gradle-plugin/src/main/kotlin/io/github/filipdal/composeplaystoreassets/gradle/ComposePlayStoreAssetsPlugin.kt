@@ -91,9 +91,12 @@ abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
             }
         }
 
-        // AGP wires every unit-test task into the `test` lifecycle task. Take exactly the render
-        // tasks (which exist only because of this plugin) back out, so `test` and `check` never
-        // render. Registered after AGP's own afterEvaluate, so this runs after AGP's wiring.
+        // Deliberate afterEvaluate. AGP 9.x wires every unit-test task into the `test` lifecycle
+        // task in HostTestTaskManager.createRunHostTestTask, which runs inside AGP's own
+        // afterEvaluate; the variant API has no public hook after that, and Gradle runs earlier
+        // `test` configure actions before AGP's. This afterEvaluate is registered after AGP's, so
+        // it runs after that wiring and removes only this plugin's own render tasks, by exact
+        // name, so `test` and `check` never render. Guarded by a TestKit regression test (T-006).
         val renderTaskNames = mutableSetOf<String>()
         project.afterEvaluate {
             project.tasks.named { it == "test" }.configureEach { lifecycle ->
