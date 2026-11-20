@@ -48,7 +48,6 @@ Android teams with a Compose UI who:
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("com.google.devtools.ksp")
     id("io.github.filipdal.composePlayStoreAssets")
 }
 ```
@@ -88,41 +87,64 @@ Planned (with localization): `play-store-assets/<locale>/dashboard_phone.png`, f
   `ShowcaseTemplate(headline, background) { YourScreen() }`), not as plugin flags.
 - **`@Preview` defines the canvas.** `widthDp`/`heightDp` set the output image size, so the IDE
   preview and the PNG match.
-- **Minimal setup.** Applying the plugin is enough. It adds the runtime library, the KSP processor,
-  and the test dependencies on its own.
-- **Simple, modern build.** As few modules as possible, current AGP/Kotlin/KSP APIs, no reliance on
+- **Minimal setup.** Applying the plugin is enough. No KSP, no test code, no code generation. The
+  plugin adds the runtime library and the renderer on its own.
+- **Simple, modern build.** As few modules as possible, current AGP/Kotlin APIs, no reliance on
   internals.
 
 ## How it works
 
 ```
-@PlayStoreAsset composables (main source set)
-        │  KSP processor (runs via kspPlayStoreAssets)
+@PlayStoreAsset composables (main source set, annotation kept in the .class files)
+        │  generatePlayStoreAssets
         ▼
-PlayStoreAssetsGeneratorTest   one Robolectric + Roborazzi test per asset
-        │  testPlayStoreAssetsUnitTest   (isolated "playStoreAssets" build type, extends debug)
+testPlayStoreAssetsUnitTest   isolated "playStoreAssets" build type (copy of debug); runs only
+        │                     PlayStoreAssetsRenderer from compose-play-store-assets-renderer
+        │  ClassGraph scans the classpath for @PlayStoreAsset, checks the declarations,
+        │  then Robolectric + Roborazzi render each one
         ▼
-build/playStoreAssets/*.png
-        │  collectPlayStoreAssets
-        ▼
-build/outputs/play-store-assets/*.png
+build/outputs/play-store-assets/<name>.png
 ```
 
 The plugin:
 
-1. adds a `playStoreAssets` build type based on `debug`;
-2. adds the runtime library to `implementation`, and the processor, Robolectric, Roborazzi and JUnit
-   to the `playStoreAssets` variant only;
-3. registers `generatePlayStoreAssets` (group "play store assets");
-4. removes the variant's test task from `test`/`check` and filters the generated test out of every
-   other test task.
+1. adds a `playStoreAssets` build type based on `debug`, and enables a unit-test component (with
+   Android resources) for that variant only;
+2. adds the runtime library to `implementation`, and the renderer (which brings Robolectric,
+   Roborazzi, JUnit and ClassGraph) to `testPlayStoreAssetsImplementation` only;
+3. points that variant's test task at the renderer class alone, and takes the task out of `test`;
+4. registers `generatePlayStoreAssets` (group "play store assets").
+
+The build fails with a list of every problem when two assets share a `name`, a `name` is not a valid
+file name (letters, digits, `.`, `_`, `-`), or an annotated function is private, not `@Composable`,
+declared in a class instead of at top level or in an `object`, or has parameters without defaults.
+
+### Isolation from your tests
+
+Rendering is not a real test, and it never touches yours:
+
+- `test`, `check`, `testDebugUnitTest` and every other test task of yours never render assets, and
+  `generatePlayStoreAssets` never runs your tests. Your `src/test` sources are not even compiled for
+  the render task.
+- Robolectric, Roborazzi, JUnit and ClassGraph from the renderer are only on
+  `playStoreAssetsUnitTestRuntimeClasspath`, never on `debugUnitTestRuntimeClasspath`,
+  `releaseRuntimeClasspath` or any other variant.
+- The plugin does not change your `testOptions` (for example `isIncludeAndroidResources`) and does
+  not configure test tasks it did not create.
+
+**Version alignment.** Your own test tasks keep exactly the versions you declare. Only the isolated
+render classpath sees both: `testImplementation` dependencies also apply to the `playStoreAssets`
+unit test, so if you declare, say, Robolectric 4.14.1 and the renderer needs 4.16, Gradle's normal
+conflict resolution picks the higher one (4.16) for rendering only. To pin a version for rendering,
+use `testPlayStoreAssetsImplementation` or a resolution strategy on
+`playStoreAssetsUnitTestRuntimeClasspath`.
 
 ## Modules
 
 | Module | Kind | Contents |
 |---|---|---|
 | `compose-play-store-assets` | Android library | `@PlayStoreAsset`, `DeviceMockup`, `DisplayConfig`, `FrameConfig` |
-| `compose-play-store-assets-processor` | JVM / KSP | Generates the screenshot test class |
+| `compose-play-store-assets-renderer` | Android library | Classpath scanner and render entry point; only on the isolated render classpath |
 | `compose-play-store-assets-gradle-plugin` | Gradle plugin (included build) | Build type, dependency wiring, tasks |
 | `sample-app` | Android app | Mock finance app with en/cs/es strings, used as the end-to-end demo |
 
@@ -133,7 +155,8 @@ The plugin:
 - [x] `@PlayStoreAsset` + `@Preview` → one PNG per composable
 - [x] `DeviceMockup` with phone / 7" tablet / 10" tablet display presets and an optional frame with shadow
 - [x] `generatePlayStoreAssets` task with output in `build/outputs/play-store-assets/`
-- [x] Isolated build type, kept out of `test`/`check`
+- [x] Isolated build type, kept out of `test`/`check`; no KSP or code generation (classpath scanning)
+- [x] Clear build errors for duplicate or invalid names and unrenderable functions
 - [x] Sample app with three assets (two phone, one tablet)
 
 ### Planned
@@ -144,8 +167,8 @@ The plugin:
 - [ ] **Play Store checks:** fail or warn when an image breaks Play size or aspect-ratio rules
 - [ ] **Feature graphic** (1024×500) as a supported asset
 - [ ] **Fewer modules:** for example, publish the plugin as a real module and drop leftover build logic
-- [ ] **Publishing:** Maven Central for the library and processor, Gradle Plugin Portal for the plugin
-- [ ] **Tests** for the processor and the plugin (Gradle TestKit)
+- [ ] **Publishing:** Maven Central for the library and renderer, Gradle Plugin Portal for the plugin
+- [ ] **Tests** for the plugin (Gradle TestKit); the scanner has unit tests
 - [ ] **CI** that builds the sample and archives its PNGs
 
 ## Open questions

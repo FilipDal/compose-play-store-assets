@@ -1,17 +1,19 @@
 [versions]
 agp = "9.1.1"
 kotlin = "2.3.20"
-ksp = "2.3.6"
 composeBom = "2026.03.01"
-kotlinpoet = "2.3.0"
 androidxActivity = "1.13.0"
 junit = "4.13.2"
+# Renderer dependencies. They reach consumers only through compose-play-store-assets-renderer,
+# which the plugin adds to the isolated playStoreAssets unit-test classpath.
 robolectric = "4.16"
 roborazzi = "1.50.0"
+classgraph = "4.8.200"
 
 [libraries]
 # Compose (BOM-managed)
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+compose-runtime = { module = "androidx.compose.runtime:runtime" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
@@ -25,23 +27,20 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 
 # Testing
 junit = { module = "junit:junit", version.ref = "junit" }
+
+# Renderer
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
-
-# KSP processor
-ksp-symbol-processing-api = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
-kotlinpoet = { module = "com.squareup:kotlinpoet", version.ref = "kotlinpoet" }
-kotlinpoet-ksp = { module = "com.squareup:kotlinpoet-ksp", version.ref = "kotlinpoet" }
+classgraph = { module = "io.github.classgraph:classgraph", version.ref = "classgraph" }
+kotlin-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
 
 # Gradle plugin build
 android-gradle-plugin-api = { module = "com.android.tools.build:gradle-api", version.ref = "agp" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
-ksp-gradle-plugin = { module = "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
