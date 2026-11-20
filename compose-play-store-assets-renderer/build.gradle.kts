@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-group = "io.github.filipdal.composeplaystoreassets"
-version = "0.0.1"
+group = property("GROUP")!!
+version = property("VERSION_NAME")!!
 
 // Rendering entry point. The Gradle plugin adds this artifact to the consumer's isolated
 // `testPlayStoreAssetsImplementation` only, so none of these dependencies reach the consumer's own
