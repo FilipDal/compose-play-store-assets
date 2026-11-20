@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -108,17 +110,14 @@ internal fun Modifier.fakeShadow(
         }
         frameworkPaint.color = color.toArgb()
 
-        val leftPixel = offset.x.toPx()
-        val topPixel = offset.y.toPx()
-        val rightPixel = size.width + topPixel
-        val bottomPixel = size.height + leftPixel
+        val shadowRect = shadowRect(size, Offset(offset.x.toPx(), offset.y.toPx()))
         val cornerRadius = cornersRadius.toPx()
 
         canvas.drawRoundRect(
-            left = leftPixel,
-            top = topPixel,
-            right = rightPixel,
-            bottom = bottomPixel,
+            left = shadowRect.left,
+            top = shadowRect.top,
+            right = shadowRect.right,
+            bottom = shadowRect.bottom,
             radiusX = cornerRadius,
             radiusY = cornerRadius,
             paint = paint,
@@ -126,6 +125,12 @@ internal fun Modifier.fakeShadow(
     }
 }
 
+/**
+ * Returns the bounds of a shadow for content of [size], translated by [offset] (in pixels):
+ * the x offset moves the left and right edges, the y offset moves the top and bottom edges.
+ */
+internal fun shadowRect(size: Size, offset: Offset): Rect =
+    Rect(offset = offset, size = size)
 
 @Preview
 @Composable
@@ -149,10 +154,10 @@ private fun DeviceMockupPreview() {
                 .background(Color.White)
                 .align(Alignment.Center)
         ) {
-            Text(
+            BasicText(
                 modifier = Modifier.align(Alignment.Center),
                 text = "Device mockup",
-                color = Color.Black
+                color = { Color.Black }
             )
         }
     }
