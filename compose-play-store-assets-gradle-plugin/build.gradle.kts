@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
 }
 
-group = "com.github.filipdal.composeplaystoreassets"
+group = "io.github.filipdal.composeplaystoreassets"
 version = "0.0.1"
 
 dependencies {
@@ -15,8 +15,8 @@ dependencies {
 gradlePlugin {
     plugins {
         create("composePlayStoreAssets") {
-            id = "com.github.filipdal.composePlayStoreAssets"
-            implementationClass = "com.github.filipdal.composeplaystoreassets.gradle.ComposePlayStoreAssetsPlugin"
+            id = "io.github.filipdal.composePlayStoreAssets"
+            implementationClass = "io.github.filipdal.composeplaystoreassets.gradle.ComposePlayStoreAssetsPlugin"
         }
     }
 }

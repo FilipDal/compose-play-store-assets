@@ -4,15 +4,15 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
-    id("com.github.filipdal.composePlayStoreAssets")
+    id("io.github.filipdal.composePlayStoreAssets")
 }
 
 android {
-    namespace = "com.github.filipdal.composeplaystoreassets.sample"
+    namespace = "io.github.filipdal.composeplaystoreassets.sample"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.github.filipdal.composeplaystoreassets.app"
+        applicationId = "io.github.filipdal.composeplaystoreassets.app"
         minSdk = 28
         targetSdk = 36
         versionCode = 1
