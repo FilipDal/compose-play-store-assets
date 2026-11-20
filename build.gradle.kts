@@ -4,8 +4,8 @@ subprojects {
         resolutionStrategy.dependencySubstitution {
             substitute(module("io.github.filipdal.composeplaystoreassets:compose-play-store-assets"))
                 .using(project(":compose-play-store-assets"))
-            substitute(module("io.github.filipdal.composeplaystoreassets:compose-play-store-assets-processor"))
-                .using(project(":compose-play-store-assets-processor"))
+            substitute(module("io.github.filipdal.composeplaystoreassets:compose-play-store-assets-renderer"))
+                .using(project(":compose-play-store-assets-renderer"))
         }
     }
 }
@@ -15,5 +15,4 @@ plugins {
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
-    alias(libs.plugins.ksp) apply false
 }
