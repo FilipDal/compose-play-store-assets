@@ -3,17 +3,30 @@ package io.github.filipdal.composeplaystoreassets.ui.model
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.filipdal.composeplaystoreassets.ui.components.DeviceMockup
 
 /**
- * Defines the configuration of a simulated display for asset generation.
- * This configures the environment (density, dimensions, dark mode, font scale)
- * that the app screen content will render within.
+ * Describes the simulated display that [DeviceMockup] renders its screen content in.
  *
- * @param screenWidth The width of the simulated screen in DP (e.g., 360.dp for a phone).
- * @param screenHeight The height of the simulated screen in DP (e.g., 800.dp for a phone).
- * @param densityDpi The density of the simulated screen in DPI (e.g., 440 for xxhdpi).
- * @param isDarkMode The UI mode for the simulated device.
- * @param fontScale The font scale for the simulated device (e.g., 1.0f for default, 1.3f for larger text).
+ * Every field changes only what the screen content of a [DeviceMockup] sees; nothing outside the
+ * mockup is affected.
+ *
+ * @param screenWidth Width of the screen area in dp (e.g. 360.dp for a phone). The content is laid
+ *   out in exactly this many dp horizontally, so `BoxWithConstraints` and `Modifier.fillMaxWidth`
+ *   see this width. It also sets `LocalConfiguration.screenWidthDp` (rounded) and, together with
+ *   [screenHeight], the aspect ratio of the mockup, `smallestScreenWidthDp` and `orientation`.
+ * @param screenHeight Height of the screen area in dp (e.g. 800.dp for a phone). Same effects as
+ *   [screenWidth] for the vertical axis and `LocalConfiguration.screenHeightDp`.
+ * @param densityDpi Value reported as `LocalConfiguration.densityDpi` (e.g. 440 for xxhdpi), for
+ *   content that reads it. It does not change the pixel size of the rendered output: the mockup
+ *   scales its content to whatever pixel width it is given, so `LocalDensity.density` inside the
+ *   mockup is derived from that width and [screenWidth], not from this value.
+ * @param isDarkMode Sets the night bits of `LocalConfiguration.uiMode` to `UI_MODE_NIGHT_YES` or
+ *   `UI_MODE_NIGHT_NO`, so `isSystemInDarkTheme()` returns this value inside the mockup. Android
+ *   resources resolved through `LocalContext` (such as `values-night`) are not affected.
+ * @param fontScale Font scale of the simulated device (e.g. 1.0f for default, 1.3f for larger
+ *   text). Applied to `LocalDensity.fontScale`, so `sp` sizes scale accordingly, and reported as
+ *   `LocalConfiguration.fontScale`.
  */
 @Immutable
 data class DisplayConfig(
