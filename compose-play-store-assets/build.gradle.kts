@@ -47,9 +47,12 @@ kotlin {
 }
 
 dependencies {
-    implementation(platform(libs.compose.bom))
-    implementation(libs.compose.ui)
-    implementation(libs.compose.foundation)
+    // Public API exposes Compose types, so these must reach consumers' compile classpath:
+    // ui (Modifier, Dp, DpOffset, Color; brings runtime for @Composable and Composer as api),
+    // foundation (BoxScope, the receiver of DeviceMockup's screenContent), and the BOM that versions them.
+    api(platform(libs.compose.bom))
+    api(libs.compose.ui)
+    api(libs.compose.foundation)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
 
