@@ -122,7 +122,7 @@ abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
 
             generateTask.configure { task ->
                 task.dependsOn(testTaskName)
-                task.doLast { task.logger.lifecycle("Play Store assets written to: ${outputDir.absolutePath}") }
+                task.doLast { it.logger.lifecycle("Play Store assets written to: ${outputDir.absolutePath}") }
             }
         }
     }
@@ -175,8 +175,8 @@ abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
     }
 
     companion object {
-        private const val GROUP = "io.github.filipdal.composeplaystoreassets"
-        private const val VERSION = "0.0.1"
+        private const val GROUP = BuildConstants.GROUP
+        private const val VERSION = BuildConstants.VERSION
         private const val RENDERER_MODULE = "compose-play-store-assets-renderer"
 
         const val RUNTIME_COORDINATES = "$GROUP:compose-play-store-assets:$VERSION"
@@ -187,7 +187,7 @@ abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
         private const val TASK_GROUP = "play store assets"
         private const val OUTPUT_PATH = "outputs/play-store-assets"
         private const val RENDERER_CONFIGURATION = "testPlayStoreAssetsImplementation"
-        private const val RENDERER_CLASS = "$GROUP.renderer.PlayStoreAssetsRenderer"
+        private const val RENDERER_CLASS = "io.github.filipdal.composeplaystoreassets.renderer.PlayStoreAssetsRenderer"
         private const val OUTPUT_DIR_PROPERTY = "composeplaystoreassets.outputDir"
         private val ARTIFACT_TYPE = Attribute.of("artifactType", String::class.java)
     }

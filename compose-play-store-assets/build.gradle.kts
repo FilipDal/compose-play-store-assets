@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-group = "io.github.filipdal.composeplaystoreassets"
-version = "0.0.1"
+group = property("GROUP")!!
+version = property("VERSION_NAME")!!
 
 plugins {
     alias(libs.plugins.android.library)

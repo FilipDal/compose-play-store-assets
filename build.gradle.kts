@@ -1,10 +1,11 @@
-// Resolve the plugin's hardcoded Maven coordinates to local projects during development.
+// Resolve the plugin's Maven coordinates to local projects during development.
+val libraryGroup = property("GROUP")
 subprojects {
     configurations.all {
         resolutionStrategy.dependencySubstitution {
-            substitute(module("io.github.filipdal.composeplaystoreassets:compose-play-store-assets"))
+            substitute(module("$libraryGroup:compose-play-store-assets"))
                 .using(project(":compose-play-store-assets"))
-            substitute(module("io.github.filipdal.composeplaystoreassets:compose-play-store-assets-renderer"))
+            substitute(module("$libraryGroup:compose-play-store-assets-renderer"))
                 .using(project(":compose-play-store-assets-renderer"))
         }
     }
