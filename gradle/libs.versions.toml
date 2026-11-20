@@ -3,11 +3,11 @@ agp = "9.1.1"
 kotlin = "2.3.20"
 composeBom = "2026.03.01"
 androidxActivity = "1.13.0"
+junit = "4.13.2"
 # Renderer dependencies. They reach consumers only through compose-play-store-assets-renderer,
 # which the plugin adds to the isolated playStoreAssets unit-test classpath.
 robolectric = "4.16"
 roborazzi = "1.50.0"
-junit = "4.13.2"
 classgraph = "4.8.200"
 
 [libraries]
@@ -15,6 +15,7 @@ classgraph = "4.8.200"
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-runtime = { module = "androidx.compose.runtime:runtime" }
 compose-ui = { module = "androidx.compose.ui:ui" }
+compose-foundation = { module = "androidx.compose.foundation:foundation" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-material-icons = { group = "androidx.compose.material", name = "material-icons-core" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
@@ -24,11 +25,13 @@ compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview"
 androidx-activity = { module = "androidx.activity:activity-ktx", version.ref = "androidxActivity" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
 
+# Testing
+junit = { module = "junit:junit", version.ref = "junit" }
+
 # Renderer
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
-junit = { module = "junit:junit", version.ref = "junit" }
 classgraph = { module = "io.github.classgraph:classgraph", version.ref = "classgraph" }
 kotlin-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
 
