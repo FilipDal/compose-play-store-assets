@@ -72,3 +72,80 @@ gradlePlugin {
         }
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Functional tests (Gradle TestKit): `./gradlew functionalTest` here, or
+// `./gradlew :compose-play-store-assets-gradle-plugin:functionalTest` from the repository root.
+//
+// Each test builds a temporary Android project that applies this plugin by id and version, like a
+// real consumer. The plugin comes from a Maven repository inside this build directory. The
+// runtime library and the renderer come from the repository sources through an included build.
+// Neither is ever resolved from a remote repository.
+//
+// TestKit's withPluginClasspath() is not used: its injected classpath cannot see AGP's classes
+// from the consumer's plugins block, and it also reaches the included library build, whose
+// versioned plugin requests then fail.
+// ---------------------------------------------------------------------------------------------
+apply(plugin = "maven-publish")
+
+val functionalTestPluginRepository = layout.buildDirectory.dir("functionalTest/plugin-repository")
+
+configure<PublishingExtension> {
+    repositories {
+        maven {
+            name = "functionalTest"
+            url = uri(functionalTestPluginRepository)
+        }
+    }
+}
+
+testing {
+    suites {
+        val functionalTest by registering(JvmTestSuite::class) {
+            useJUnitJupiter()
+            dependencies {
+                implementation(gradleTestKit())
+            }
+            targets.all {
+                testTask.configure {
+                    description = "Runs the Gradle TestKit functional tests against temporary Android projects."
+                    dependsOn("publishAllPublicationsToFunctionalTestRepository")
+                    val repoRoot = layout.projectDirectory.dir("..")
+                    // The library sources the test projects build through their included build.
+                    inputs.files(
+                        repoRoot.dir("compose-play-store-assets").asFileTree.matching { exclude("build/**") },
+                        repoRoot.dir("compose-play-store-assets-renderer").asFileTree.matching { exclude("build/**") },
+                        repoRoot.file("gradle.properties"),
+                        repoRoot.file("gradle/libs.versions.toml"),
+                    ).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("librarySources")
+                    systemProperty("functionalTest.repoRoot", repoRoot.asFile.absolutePath)
+                    systemProperty(
+                        "functionalTest.workDir",
+                        layout.buildDirectory.dir("functionalTest").get().asFile.absolutePath,
+                    )
+                    systemProperty(
+                        "functionalTest.pluginRepository",
+                        functionalTestPluginRepository.get().asFile.absolutePath,
+                    )
+                    // A short, persistent Gradle user home for the test builds: the default one
+                    // under build/tmp makes paths too long for AAPT2 on Windows, and this one
+                    // keeps downloaded dependencies between runs.
+                    systemProperty("functionalTest.testKitDir", File(gradle.gradleUserHomeDir, "test-kit").absolutePath)
+                    systemProperty("functionalTest.pluginVersion", rootVersion.get())
+                    systemProperty("functionalTest.agpVersion", libs.versions.agp.get())
+                    systemProperty("functionalTest.kotlinVersion", libs.versions.kotlin.get())
+                    systemProperty("functionalTest.composeBomVersion", libs.versions.composeBom.get())
+                    systemProperty("functionalTest.junitVersion", libs.versions.junit.get())
+                    testLogging {
+                        events("passed", "skipped", "failed")
+                        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                    }
+                }
+            }
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(testing.suites.named("functionalTest"))
+}
