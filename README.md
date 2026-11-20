@@ -1,56 +1,68 @@
 # compose-play-store-assets
 
-Generate localized Play Store screenshots for your Android app with Jetpack Compose and `@Preview`.
-
-> **Status:** proof of concept. This README describes the target product and marks what works today
-> and what is still planned. It is the alignment document for the project: if the code and this file
-> disagree, one of them needs to change.
-
-## What we are building
-
-A Gradle plugin plus a small Compose library that turns ordinary composables into Play Store
-screenshot PNGs, with no emulator, no device, and no manual design tool.
+Generate Play Store screenshots for your Android app with Jetpack Compose and `@Preview`.
 
 You design each store screenshot as a composable: a background, a headline, and one or more device
-mockups that show your real app screens. You see it in the Android Studio preview while you work. One
-Gradle task renders every screenshot, for every locale, into ready-to-upload PNG files.
+mockups that show your real app screens with mock data. You see it in the Android Studio preview
+while you work. One Gradle task renders every screenshot to a ready-to-upload PNG, on the JVM, with
+no emulator, no device and no design tool.
 
-### Who it is for
+> **Status:** pre-release. Nothing is published yet; the first release will be 0.1.0. See
+> [CHANGELOG.md](CHANGELOG.md) and [Status](#status).
 
-Android teams with a Compose UI who:
+## Installation
 
-- update store screenshots every time the UI changes and want that to be one command, not a design task;
-- ship in several languages and need a screenshot set per locale;
-- want screenshots built in CI and reviewed like code.
+The plugin is published to the Gradle Plugin Portal, and the runtime library it uses to Maven
+Central. Your `settings.gradle.kts` needs both repositories (a new Android Studio project already
+has them):
 
-### Goals
+```kotlin
+// settings.gradle.kts
+pluginManagement {
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
 
-1. **Screenshots are Compose code.** The asset is a composable that calls your real screens with mock
-   data. What you see in `@Preview` is what ends up in the PNG.
-2. **One command.** `./gradlew generatePlayStoreAssets` produces every asset.
-3. **Localized.** Each asset is rendered once per app locale, using the app's own string resources.
-4. **Headless and reproducible.** Rendering runs on the JVM (Robolectric + Roborazzi), so it works on
-   any machine and in CI with the same output.
-5. **No interference with your build.** Rendering lives in its own build type. `./gradlew test`,
-   `check`, and release builds never touch it, and its dependencies are never shipped.
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+```
 
-### Non-goals
-
-- Uploading to the Play Console (use Gradle Play Publisher or fastlane `supply` on the output folder).
-- Capturing screenshots from a running app or emulator.
-- A visual editor. Layout is plain Compose.
-- Supporting the View system.
-
-## How it looks to a user
+Apply the plugin in every Android application or library module that contains assets, after the
+Android and Compose compiler plugins:
 
 ```kotlin
 // app/build.gradle.kts
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("io.github.filipdal.composePlayStoreAssets")
+    id("io.github.filipdal.composePlayStoreAssets") version "0.0.1"
 }
 ```
+
+That is all. The plugin adds the runtime library
+(`io.github.filipdal.composeplaystoreassets:compose-play-store-assets`, same version as the plugin)
+to `implementation` for you, so do not declare it yourself. It also adds the renderer, but only to
+an isolated render classpath (see [Isolation from your tests](#isolation-from-your-tests)). You do
+not apply KSP and you write no test code.
+
+## Usage
+
+Annotate a composable with `@PlayStoreAsset`. Its `@Preview` `widthDp` / `heightDp` set the image
+size, with 1 dp = 1 px (1080×1920 when there is no `@Preview`).
 
 ```kotlin
 @PlayStoreAsset(name = "dashboard_phone")
@@ -62,7 +74,12 @@ fun DashboardPhoneAsset() {
         DeviceMockup(
             modifier = Modifier.fillMaxWidth(0.8f),
             displayConfig = DisplayConfig.Phone,
-            frameConfig = phoneFrame,
+            frameConfig = FrameConfig(
+                frameColor = Color.Black,
+                frameThickness = 12.dp,
+                frameCornerRadius = 36.dp,
+                shadowSize = 24.dp,
+            ),
         ) {
             DashboardScreen(state = MockData.dashboard)
         }
@@ -75,22 +92,60 @@ fun DashboardPhoneAsset() {
 → app/build/outputs/play-store-assets/dashboard_phone.png
 ```
 
-Planned (with localization): `play-store-assets/<locale>/dashboard_phone.png`, for example
-`en-US/`, `cs-CZ/`, `es-ES/`.
+With product flavors, each flavor writes to `build/outputs/play-store-assets/<flavor>/`.
 
-## Design principles
+The runtime library provides:
 
-- **The annotation is a marker, not a config.** `@PlayStoreAsset` takes only `name`. Look and layout
-  (device size, frame, colors, headline) belong in Compose code, never in annotation parameters.
-- **Reusable building blocks over options.** New capabilities ship as composables in the runtime
-  library (`DeviceMockup`, and planned templates such as
-  `ShowcaseTemplate(headline, background) { YourScreen() }`), not as plugin flags.
-- **`@Preview` defines the canvas.** `widthDp`/`heightDp` set the output image size, so the IDE
-  preview and the PNG match.
-- **Minimal setup.** Applying the plugin is enough. No KSP, no test code, no code generation. The
-  plugin adds the runtime library and the renderer on its own.
-- **Simple, modern build.** As few modules as possible, current AGP/Kotlin APIs, no reliance on
-  internals.
+- `@PlayStoreAsset(name)`: marks an asset. `name` is the PNG file name.
+- `DeviceMockup`: shows your screen content in a simulated device, with an optional frame and shadow.
+- `DisplayConfig`: the simulated display (`Phone`, `Tablet7`, `Tablet10` presets, or your own).
+  `screenWidth` / `screenHeight`, `densityDpi`, `fontScale` and `isDarkMode` reach the content
+  through `LocalConfiguration` and `LocalDensity`, so `isSystemInDarkTheme()` follows `isDarkMode`.
+  Android resources read through `LocalContext` (for example `values-night`) still follow the host.
+- `FrameConfig`: frame color, thickness, corner radius and shadow.
+
+The build fails, listing every problem, when two assets share a `name`, a `name` is not a valid file
+name (letters, digits, `.`, `_`, `-`), an annotated function is private, not `@Composable`,
+declared in a class instead of at top level or in an `object`, has parameters without default
+values or more than one `@Preview`, or when no asset is found at all.
+
+## Isolation from your tests
+
+Rendering runs in its own `playStoreAssets` build type (a copy of `debug`), and it never touches
+your tests or your release build:
+
+- `test`, `check`, `testDebugUnitTest` and every other test task of yours never render assets, and
+  `generatePlayStoreAssets` never runs your tests. Your `src/test` sources are not even compiled for
+  the render task.
+- Robolectric, Roborazzi, JUnit and ClassGraph from the renderer are only on
+  `playStoreAssetsUnitTestRuntimeClasspath`, never on `debugUnitTestRuntimeClasspath`,
+  `releaseRuntimeClasspath` or any other variant.
+- The plugin does not change your `testOptions` (for example `isIncludeAndroidResources`) and does
+  not configure test tasks it did not create.
+
+The plugin's functional tests (Gradle TestKit) check the first point against a temporary consumer
+build with an application and a library module.
+
+**Version alignment.** Your own test tasks keep exactly the versions you declare. Only the isolated
+render classpath sees both: `testImplementation` dependencies also apply to the `playStoreAssets`
+unit test, so if you declare, say, Robolectric 4.14.1 and the renderer needs 4.16, Gradle's normal
+conflict resolution picks the higher one (4.16) for rendering only. To pin a version for rendering,
+use `testPlayStoreAssetsImplementation` or a resolution strategy on
+`playStoreAssetsUnitTestRuntimeClasspath`.
+
+## Compatibility
+
+| | Requirement | Notes |
+|---|---|---|
+| Consumer `minSdk` | 23 or higher | Enforced: the runtime library declares minSdk 23. |
+| JDK | 17 or higher | Enforced: the plugin is compiled for Java 17, and Gradle 9 and AGP 9 need 17. Tested with JDK 25. |
+| Android Gradle Plugin | Tested with 9.1.1 | Earlier versions are not tested. |
+| Gradle | Tested with 9.4.1 | Earlier versions are not tested. |
+| Kotlin (and Compose compiler plugin) | Tested with 2.3.20 | Earlier versions are not tested. |
+| Compose BOM | Tested with 2026.03.01 | |
+| `compileSdk` | Tested with 36 | |
+
+Both `com.android.application` and `com.android.library` modules are supported.
 
 ## How it works
 
@@ -115,63 +170,56 @@ The plugin:
 3. points that variant's test task at the renderer class alone, and takes the task out of `test`;
 4. registers `generatePlayStoreAssets` (group "play store assets").
 
-The build fails with a list of every problem when two assets share a `name`, a `name` is not a valid
-file name (letters, digits, `.`, `_`, `-`), or an annotated function is private, not `@Composable`,
-declared in a class instead of at top level or in an `object`, or has parameters without defaults.
-
-### Isolation from your tests
-
-Rendering is not a real test, and it never touches yours:
-
-- `test`, `check`, `testDebugUnitTest` and every other test task of yours never render assets, and
-  `generatePlayStoreAssets` never runs your tests. Your `src/test` sources are not even compiled for
-  the render task.
-- Robolectric, Roborazzi, JUnit and ClassGraph from the renderer are only on
-  `playStoreAssetsUnitTestRuntimeClasspath`, never on `debugUnitTestRuntimeClasspath`,
-  `releaseRuntimeClasspath` or any other variant.
-- The plugin does not change your `testOptions` (for example `isIncludeAndroidResources`) and does
-  not configure test tasks it did not create.
-
-**Version alignment.** Your own test tasks keep exactly the versions you declare. Only the isolated
-render classpath sees both: `testImplementation` dependencies also apply to the `playStoreAssets`
-unit test, so if you declare, say, Robolectric 4.14.1 and the renderer needs 4.16, Gradle's normal
-conflict resolution picks the higher one (4.16) for rendering only. To pin a version for rendering,
-use `testPlayStoreAssetsImplementation` or a resolution strategy on
-`playStoreAssetsUnitTestRuntimeClasspath`.
-
 ## Modules
 
 | Module | Kind | Contents |
 |---|---|---|
-| `compose-play-store-assets` | Android library | `@PlayStoreAsset`, `DeviceMockup`, `DisplayConfig`, `FrameConfig` |
-| `compose-play-store-assets-renderer` | Android library | Classpath scanner and render entry point; only on the isolated render classpath |
-| `compose-play-store-assets-gradle-plugin` | Gradle plugin (included build) | Build type, dependency wiring, tasks |
+| `compose-play-store-assets` | Android library (Maven Central) | `@PlayStoreAsset`, `DeviceMockup`, `DisplayConfig`, `FrameConfig` |
+| `compose-play-store-assets-renderer` | Android library (Maven Central) | Classpath scanner and render entry point; only on the isolated render classpath |
+| `compose-play-store-assets-gradle-plugin` | Gradle plugin (included build, Gradle Plugin Portal) | Build type, dependency wiring, tasks |
 | `sample-app` | Android app | Mock finance app with en/cs/es strings, used as the end-to-end demo |
+
+Releasing is described in [PUBLISHING.md](PUBLISHING.md).
 
 ## Status
 
 ### Works today
 
 - [x] `@PlayStoreAsset` + `@Preview` → one PNG per composable
-- [x] `DeviceMockup` with phone / 7" tablet / 10" tablet display presets and an optional frame with shadow
+- [x] `DeviceMockup` with phone / 7" tablet / 10" tablet presets, an optional frame with shadow, and
+  `DisplayConfig` dark mode, density and font scale applied to the content
 - [x] `generatePlayStoreAssets` task with output in `build/outputs/play-store-assets/`
-- [x] Isolated build type, kept out of `test`/`check`; no KSP or code generation (classpath scanning)
+- [x] Isolated build type, kept out of `test` / `check`; no KSP or code generation (classpath scanning)
 - [x] Clear build errors for duplicate or invalid names and unrenderable functions
-- [x] Sample app with three assets (two phone, one tablet)
-- [x] Publishing setup: Maven Central for the library and renderer, Gradle Plugin Portal for the
-  plugin, explicit API and API dumps (see [PUBLISHING.md](PUBLISHING.md); nothing released yet)
+- [x] Gradle TestKit functional tests for the plugin; unit tests for the scanner and `DeviceMockup`
+- [x] Publishing setup with explicit API and API dumps (see [PUBLISHING.md](PUBLISHING.md))
 
 ### Planned
 
-- [ ] **Localization:** render every asset for each locale, output into a folder per locale
-- [ ] **Templates:** ready-made layouts (headline + background + device) in the runtime library
-- [ ] **Apply `DisplayConfig` fully:** dark mode and `densityDpi` are defined but not used yet
+- [ ] **Localization:** render every asset for each locale, output into a folder per locale, for
+  example `play-store-assets/en-US/dashboard_phone.png`
+- [ ] **Templates:** ready-made layouts in the runtime library, such as
+  `ShowcaseTemplate(headline, background) { YourScreen() }`
 - [ ] **Play Store checks:** fail or warn when an image breaks Play size or aspect-ratio rules
 - [ ] **Feature graphic** (1024×500) as a supported asset
-- [ ] **Fewer modules:** for example, publish the plugin as a real module and drop leftover build logic
-- [ ] **First release** to Maven Central and the Gradle Plugin Portal
-- [ ] **Tests** for the plugin (Gradle TestKit); the scanner has unit tests
-- [ ] **CI** that builds the sample and archives its PNGs
+- [ ] **`values-night` resources:** make Android resources read through `LocalContext` follow
+  `DisplayConfig.isDarkMode`, not only `isSystemInDarkTheme()`
+
+## Design principles
+
+- **The annotation is a marker, not a config.** `@PlayStoreAsset` takes only `name`. Look and layout
+  (device size, frame, colors, headline) belong in Compose code, never in annotation parameters.
+- **Reusable building blocks over options.** New capabilities ship as composables in the runtime
+  library, not as plugin flags.
+- **`@Preview` defines the canvas.** `widthDp`/`heightDp` set the output image size, so the IDE
+  preview and the PNG match.
+- **Minimal setup.** Applying the plugin is enough. No KSP, no test code, no code generation.
+- **Simple, modern build.** As few modules as possible, current AGP/Kotlin APIs, no reliance on
+  internals.
+
+Non-goals: uploading to the Play Console (use Gradle Play Publisher or fastlane `supply` on the
+output folder), capturing screenshots from a running app or emulator, a visual editor, and the View
+system.
 
 ## Open questions
 
@@ -179,12 +227,8 @@ use `testPlayStoreAssetsImplementation` or a resolution strategy on
    `localeFilters` / `generateLocaleConfig`, or from an explicit list in a plugin extension?
 2. **Output naming.** Use Play Console locale codes (`en-US`) so the folder can go straight to Gradle
    Play Publisher / fastlane, or Android qualifiers (`values-cs`)?
-3. **Pixel size.** Today `@Preview(widthDp = 1080)` produces a 1080 px image, so 1 dp = 1 px. Keep
-   that, or let a density setting scale the output?
-4. **Variants.** Do assets need to vary by night mode or form factor beyond what each composable
-   picks itself?
-5. **Where assets live.** Main source set (works today, but asset code ships in release unless R8
-   removes it) or a dedicated source set?
+3. **Where assets live.** Assets are in the main source set today, so their code ships in release
+   unless R8 removes it. Keep that, or support a dedicated source set?
 
 ## Run the sample
 

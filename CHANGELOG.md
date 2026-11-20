@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+First public release, planned as 0.1.0. The plugin `io.github.filipdal.composePlayStoreAssets` goes
+to the Gradle Plugin Portal; `io.github.filipdal.composeplaystoreassets:compose-play-store-assets`
+and `compose-play-store-assets-renderer` go to Maven Central, all at the same version.
+
+### Added
+
+- Gradle plugin `io.github.filipdal.composePlayStoreAssets` with a `generatePlayStoreAssets` task
+  that renders every `@PlayStoreAsset` composable to
+  `build/outputs/play-store-assets/<name>.png` (`<flavor>/<name>.png` with product flavors), on the
+  JVM with Robolectric and Roborazzi. Works in `com.android.application` and `com.android.library`
+  modules and with the Gradle configuration cache.
+- Applying the plugin is the whole setup: it adds the runtime library and the renderer at its own
+  version. Assets are found by scanning the compiled classpath, so there is no KSP and no generated
+  code.
+- Rendering runs in an isolated `playStoreAssets` build type. `test` and `check` never render
+  assets, `generatePlayStoreAssets` never runs your own tests, the renderer's dependencies
+  (Robolectric, Roborazzi, JUnit, ClassGraph) never reach your test or release classpaths, and your
+  `testOptions` are left unchanged.
+- `@PlayStoreAsset(name)` annotation. The image size comes from the function's `@Preview`
+  `widthDp` / `heightDp` (1 dp = 1 px), or 1080×1920 without one.
+- `DeviceMockup` composable with `DisplayConfig` presets (`Phone`, `Tablet7`, `Tablet10`) and an
+  optional `FrameConfig` frame with shadow. `DisplayConfig.isDarkMode`, `densityDpi` and `fontScale`
+  reach the content through `LocalConfiguration` and `LocalDensity`; the content is laid out at
+  exactly `screenWidth` dp and clipped to the frame's inner corners. Android resources read through
+  `LocalContext` (such as `values-night`) still follow the host configuration.
+- Build failures that list every problem at once: duplicate or invalid asset names, private
+  functions, functions that are not `@Composable` or are declared in a class, parameters without
+  default values, more than one `@Preview`, and no assets found.
+- The runtime library supports `minSdk` 23 and needs Compose UI and Foundation, not Material 3.
+- Kotlin explicit API mode and checked-in public API dumps for all published modules.
+
+[Unreleased]: https://github.com/FilipDal/compose-play-store-assets/commits/main
