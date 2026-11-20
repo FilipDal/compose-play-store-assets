@@ -25,10 +25,10 @@ import org.robolectric.shadows.ShadowUiAutomation
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class PlayStoreAssetsRenderer {
+public class PlayStoreAssetsRenderer {
 
     @Test
-    fun renderPlayStoreAssets() {
+    public fun renderPlayStoreAssets() {
         val outputDir = System.getProperty(OUTPUT_DIR_PROPERTY)?.let(::File)
             ?: error("System property '$OUTPUT_DIR_PROPERTY' is not set. Run ./gradlew generatePlayStoreAssets.")
         ShadowUiAutomation.setAnimationScaleCompat(0f)
@@ -66,9 +66,9 @@ class PlayStoreAssetsRenderer {
         }
     }
 
-    companion object {
+    public companion object {
         /** System property with the absolute directory the PNG files are written to. */
-        const val OUTPUT_DIR_PROPERTY = "composeplaystoreassets.outputDir"
+        public const val OUTPUT_DIR_PROPERTY: String ="composeplaystoreassets.outputDir"
     }
 }
 

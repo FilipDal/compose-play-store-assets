@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.DpOffset
  * @param shadowColor The color of the shadow.
  */
 @Immutable
-data class FrameConfig(
+public data class FrameConfig(
     val frameColor: Color,
     val frameThickness: Dp,
     val frameCornerRadius: Dp,

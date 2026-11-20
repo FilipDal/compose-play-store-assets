@@ -68,7 +68,7 @@ import kotlin.math.roundToInt
  * @param screenContent Content rendered inside the simulated screen viewport.
  */
 @Composable
-fun DeviceMockup(
+public fun DeviceMockup(
     modifier: Modifier = Modifier,
     displayConfig: DisplayConfig = DisplayConfig.Phone,
     frameConfig: FrameConfig? = null,

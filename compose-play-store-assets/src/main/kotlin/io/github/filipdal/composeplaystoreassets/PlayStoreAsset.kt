@@ -19,4 +19,4 @@ package io.github.filipdal.composeplaystoreassets
  */
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.BINARY)
-annotation class PlayStoreAsset(val name: String)
+public annotation class PlayStoreAsset(val name: String)

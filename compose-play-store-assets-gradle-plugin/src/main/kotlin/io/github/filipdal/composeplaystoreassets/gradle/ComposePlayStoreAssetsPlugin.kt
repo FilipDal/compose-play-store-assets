@@ -48,7 +48,7 @@ import javax.inject.Inject
  *   `generatePlayStoreAssets` never runs the consumer's tests.
  * - Other test tasks are not configured at all.
  */
-abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
+public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
     private val archives: ArchiveOperations,
 ) : Plugin<Project> {
 
@@ -177,16 +177,16 @@ abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
         else -> false
     }
 
-    companion object {
+    public companion object {
         private const val GROUP = BuildConstants.GROUP
         private const val VERSION = BuildConstants.VERSION
         private const val RENDERER_MODULE = "compose-play-store-assets-renderer"
 
-        const val RUNTIME_COORDINATES = "$GROUP:compose-play-store-assets:$VERSION"
-        const val RENDERER_COORDINATES = "$GROUP:$RENDERER_MODULE:$VERSION"
+        public const val RUNTIME_COORDINATES: String = "$GROUP:compose-play-store-assets:$VERSION"
+        public const val RENDERER_COORDINATES: String = "$GROUP:$RENDERER_MODULE:$VERSION"
 
-        const val BUILD_TYPE = "playStoreAssets"
-        const val GENERATE_TASK = "generatePlayStoreAssets"
+        public const val BUILD_TYPE: String = "playStoreAssets"
+        public const val GENERATE_TASK: String = "generatePlayStoreAssets"
         private const val TASK_GROUP = "play store assets"
         private const val OUTPUT_PATH = "outputs/play-store-assets"
         private const val RENDERER_CONFIGURATION = "testPlayStoreAssetsImplementation"

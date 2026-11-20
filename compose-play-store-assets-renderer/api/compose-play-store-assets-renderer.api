@@ -1,0 +1,11 @@
+public final class io/github/filipdal/composeplaystoreassets/renderer/PlayStoreAssetsRenderer {
+	public static final field $stable I
+	public static final field Companion Lio/github/filipdal/composeplaystoreassets/renderer/PlayStoreAssetsRenderer$Companion;
+	public static final field OUTPUT_DIR_PROPERTY Ljava/lang/String;
+	public fun <init> ()V
+	public final fun renderPlayStoreAssets ()V
+}
+
+public final class io/github/filipdal/composeplaystoreassets/renderer/PlayStoreAssetsRenderer$Companion {
+}
+

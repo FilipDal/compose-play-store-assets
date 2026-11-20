@@ -29,27 +29,27 @@ import io.github.filipdal.composeplaystoreassets.ui.components.DeviceMockup
  *   `LocalConfiguration.fontScale`.
  */
 @Immutable
-data class DisplayConfig(
+public data class DisplayConfig(
     val screenWidth: Dp,
     val screenHeight: Dp,
     val densityDpi: Int,
     val isDarkMode: Boolean = false,
     val fontScale: Float = 1.0f
 ) {
-    companion object {
-        val Phone = DisplayConfig(
+    public companion object {
+        public val Phone: DisplayConfig = DisplayConfig(
             screenWidth = 360.dp,
             screenHeight = 800.dp,
             densityDpi = 440,
         )
 
-        val Tablet7 = DisplayConfig(
+        public val Tablet7: DisplayConfig = DisplayConfig(
             screenWidth = 600.dp,
             screenHeight = 960.dp,
             densityDpi = 320,
         )
 
-        val Tablet10 = DisplayConfig(
+        public val Tablet10: DisplayConfig = DisplayConfig(
             screenWidth = 800.dp,
             screenHeight = 1280.dp,
             densityDpi = 160,
