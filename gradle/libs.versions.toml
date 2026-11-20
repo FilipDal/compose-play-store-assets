@@ -9,6 +9,11 @@ junit = "4.13.2"
 robolectric = "4.16"
 roborazzi = "1.50.0"
 classgraph = "4.8.200"
+# Publishing and API tracking
+mavenPublish = "0.37.0"
+dokka = "2.3.0"
+pluginPublish = "2.2.1"
+binaryCompatibilityValidator = "0.18.2"
 
 [libraries]
 # Compose (BOM-managed)
@@ -44,3 +49,7 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "mavenPublish" }
+dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
+gradle-plugin-publish = { id = "com.gradle.plugin-publish", version.ref = "pluginPublish" }
+binary-compatibility-validator = { id = "org.jetbrains.kotlinx.binary-compatibility-validator", version.ref = "binaryCompatibilityValidator" }

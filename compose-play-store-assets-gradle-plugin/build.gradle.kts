@@ -3,6 +3,8 @@ import java.util.Properties
 plugins {
     `java-gradle-plugin`
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.gradle.plugin.publish)
+    alias(libs.plugins.binary.compatibility.validator)
 }
 
 // This is an included build, so the root gradle.properties is not inherited. Read GROUP and
@@ -17,6 +19,20 @@ val rootVersion = rootProperties.map {
 
 group = rootGroup.get()
 version = rootVersion.get()
+
+// Published plugin: target the oldest JVM that Gradle 9 runs on, not the JDK this build happens to
+// use, so consumers on JDK 17+ can load it (and the API validator can read the classes).
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    explicitApi()
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
 
 /** Writes `BuildConstants.kt`, so the plugin adds runtime and renderer at its own version. */
 abstract class GenerateBuildConstants : DefaultTask() {
@@ -64,11 +80,19 @@ dependencies {
     compileOnly(libs.kotlin.gradle.plugin)
 }
 
+// Gradle Plugin Portal (com.gradle.plugin-publish adds the sources and javadoc jars). Credentials:
+// see PUBLISHING.md.
 gradlePlugin {
+    website = rootProperties.map { it.getProperty("POM_URL") }
+    vcsUrl = rootProperties.map { it.getProperty("POM_SCM_URL") }
     plugins {
         create("composePlayStoreAssets") {
             id = "io.github.filipdal.composePlayStoreAssets"
             implementationClass = "io.github.filipdal.composeplaystoreassets.gradle.ComposePlayStoreAssetsPlugin"
+            displayName = "Compose Play Store Assets"
+            description = "Renders @PlayStoreAsset Jetpack Compose functions to Play Store screenshot PNGs " +
+                "on the JVM, in an isolated build type that stays out of your own tests."
+            tags = listOf("android", "compose", "jetpack-compose", "play-store", "screenshots")
         }
     }
 }

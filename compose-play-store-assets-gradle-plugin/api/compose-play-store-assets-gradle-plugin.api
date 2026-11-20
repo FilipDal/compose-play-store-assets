@@ -1,0 +1,14 @@
+public abstract class io/github/filipdal/composeplaystoreassets/gradle/ComposePlayStoreAssetsPlugin : org/gradle/api/Plugin {
+	public static final field BUILD_TYPE Ljava/lang/String;
+	public static final field Companion Lio/github/filipdal/composeplaystoreassets/gradle/ComposePlayStoreAssetsPlugin$Companion;
+	public static final field GENERATE_TASK Ljava/lang/String;
+	public static final field RENDERER_COORDINATES Ljava/lang/String;
+	public static final field RUNTIME_COORDINATES Ljava/lang/String;
+	public fun <init> (Lorg/gradle/api/file/ArchiveOperations;)V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
+public final class io/github/filipdal/composeplaystoreassets/gradle/ComposePlayStoreAssetsPlugin$Companion {
+}
+

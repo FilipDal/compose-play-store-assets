@@ -158,6 +158,8 @@ use `testPlayStoreAssetsImplementation` or a resolution strategy on
 - [x] Isolated build type, kept out of `test`/`check`; no KSP or code generation (classpath scanning)
 - [x] Clear build errors for duplicate or invalid names and unrenderable functions
 - [x] Sample app with three assets (two phone, one tablet)
+- [x] Publishing setup: Maven Central for the library and renderer, Gradle Plugin Portal for the
+  plugin, explicit API and API dumps (see [PUBLISHING.md](PUBLISHING.md); nothing released yet)
 
 ### Planned
 
@@ -167,7 +169,7 @@ use `testPlayStoreAssetsImplementation` or a resolution strategy on
 - [ ] **Play Store checks:** fail or warn when an image breaks Play size or aspect-ratio rules
 - [ ] **Feature graphic** (1024×500) as a supported asset
 - [ ] **Fewer modules:** for example, publish the plugin as a real module and drop leftover build logic
-- [ ] **Publishing:** Maven Central for the library and renderer, Gradle Plugin Portal for the plugin
+- [ ] **First release** to Maven Central and the Gradle Plugin Portal
 - [ ] **Tests** for the plugin (Gradle TestKit); the scanner has unit tests
 - [ ] **CI** that builds the sample and archives its PNGs
 
@@ -190,7 +192,8 @@ use `testPlayStoreAssetsImplementation` or a resolution strategy on
 ./gradlew :sample-app:generatePlayStoreAssets
 ```
 
-PNGs appear in `sample-app/build/outputs/play-store-assets/`.
+PNGs appear in `sample-app/build/outputs/play-store-assets/`. To run it against artifacts published
+to mavenLocal instead of the local projects, see [PUBLISHING.md](PUBLISHING.md#try-a-local-build-from-mavenlocal).
 
 ## Ticket factory (development harness)
 

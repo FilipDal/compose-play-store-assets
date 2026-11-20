@@ -22,7 +22,7 @@ internal data class PlayStoreAssetSpec(
 }
 
 /** Thrown when `@PlayStoreAsset` declarations cannot be rendered. The message lists every problem. */
-class InvalidPlayStoreAssetsException(val problems: List<String>) : IllegalStateException(
+internal class InvalidPlayStoreAssetsException(val problems: List<String>) : IllegalStateException(
     "Invalid @PlayStoreAsset declarations:\n" + problems.joinToString("\n") { " - $it" }
 ) {
     // The message says everything; a stack trace would only add noise to the build output.
