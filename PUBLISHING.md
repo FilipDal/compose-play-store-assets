@@ -38,6 +38,29 @@ work without a key.
    <https://central.sonatype.com/publishing/deployments> (or use `publishAndReleaseToMavenCentral`).
 4. Plugin: `./gradlew :compose-play-store-assets-gradle-plugin:publishPlugins`.
 
+### From GitHub Actions
+
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests: `build`, the plugin's
+`check` (`apiCheck` and `functionalTest`) and `:sample-app:generatePlayStoreAssets`, whose PNGs it
+uploads as the `sample-play-store-assets` artifact.
+
+`.github/workflows/release.yml` runs when a `v*` tag is pushed. It fails early unless the tag is
+`v` + `VERSION_NAME` (e.g. `v0.1.0` for `VERSION_NAME=0.1.0`) and every required secret is set, then
+runs `publishAndReleaseToMavenCentral` and `publishPlugins` and creates a GitHub release with
+generated notes. So: set `VERSION_NAME`, merge to `main`, then `git tag v0.1.0 && git push origin v0.1.0`.
+
+Repository secrets (Settings > Secrets and variables > Actions), passed to the variables above:
+
+| Secret | Passed as |
+|---|---|
+| `MAVEN_CENTRAL_USERNAME` | `ORG_GRADLE_PROJECT_mavenCentralUsername` |
+| `MAVEN_CENTRAL_PASSWORD` | `ORG_GRADLE_PROJECT_mavenCentralPassword` |
+| `SIGNING_IN_MEMORY_KEY` | `ORG_GRADLE_PROJECT_signingInMemoryKey` |
+| `SIGNING_IN_MEMORY_KEY_ID` (optional) | `ORG_GRADLE_PROJECT_signingInMemoryKeyId` |
+| `SIGNING_IN_MEMORY_KEY_PASSWORD` | `ORG_GRADLE_PROJECT_signingInMemoryKeyPassword` |
+| `GRADLE_PUBLISH_KEY` | `GRADLE_PUBLISH_KEY` |
+| `GRADLE_PUBLISH_SECRET` | `GRADLE_PUBLISH_SECRET` |
+
 ## Public API
 
 All three modules use Kotlin explicit API mode and track their public API in `api/<module>.api`
