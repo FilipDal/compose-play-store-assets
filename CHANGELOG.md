@@ -43,6 +43,15 @@ and `compose-play-store-assets-renderer` go to Maven Central, all at the same ve
   wifi, signal and battery with optional charging bolt) with a customizable `time`, `contentColor`
   (follows the mockup's dark mode by default), `backgroundColor`, `signalLevel`, `wifiLevel`,
   `batteryLevel` and `isCharging`. It scales with the bar height. Without the slot nothing is drawn.
+- Optional navigation bar overlay, the bottom counterpart of the status bar:
+  `DeviceMockup(statusBar = { SystemStatusBar() }, navigationBar = { SystemNavigationBar() }) { ... }`
+  draws a navigation bar on top of the screen content, across the screen width and
+  `navigationBarHeight` tall, without changing the insets. `SystemNavigationBar` is drawn in code
+  in `SystemNavigationBarStyle.Gesture` (a centered handle, for the default 24 dp bar) or
+  `ThreeButton` (back triangle, home circle and recents square, usually with
+  `navigationBarHeight = 48.dp`), with a customizable `contentColor` (follows the mockup's dark
+  mode by default) and `backgroundColor`. It scales with the bar height. Without the slot nothing
+  is drawn.
 - Build failures that list every problem at once: duplicate or invalid asset names, private
   functions, functions that are not `@Composable` or are declared in a class, parameters without
   default values, more than one `@Preview`, and no assets found.

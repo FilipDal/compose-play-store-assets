@@ -239,8 +239,11 @@ private fun boltPath(center: Offset, height: Float): Path {
 }
 
 private val DefaultStatusBarHeight = 24.dp
-private val LightThemeContentColor = Color(0xFF1F1F1F)
-private val DarkThemeContentColor = Color(0xFFF2F2F2)
+
+// Default content colors of the system bars, also used by SystemNavigationBar.
+internal val LightThemeContentColor = Color(0xFF1F1F1F)
+internal val DarkThemeContentColor = Color(0xFFF2F2F2)
+
 private const val InactiveAlpha = 0.3f
 private const val MaxSignalLevel = 4
 private const val MaxWifiLevel = 3

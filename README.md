@@ -81,6 +81,7 @@ fun DashboardPhoneAsset() {
                 shadowSize = 24.dp,
             ),
             statusBar = { SystemStatusBar() },
+            navigationBar = { SystemNavigationBar() },
         ) {
             DashboardScreen(state = MockData.dashboard)
         }
@@ -101,12 +102,19 @@ The runtime library provides:
 - `DeviceMockup`: shows your screen content in a simulated device, with an optional frame and shadow.
   Its optional `statusBar` slot draws a status bar on top of the content, in the top
   `statusBarHeight` of the screen: `DeviceMockup(statusBar = { SystemStatusBar() }) { ... }`.
-  Without it nothing is drawn there and the app's own background shows.
+  Without it nothing is drawn there and the app's own background shows. The `navigationBar` slot
+  does the same in the bottom `navigationBarHeight`:
+  `DeviceMockup(navigationBar = { SystemNavigationBar() }) { ... }`.
 - `SystemStatusBar`: a ready-made, platform-neutral status bar for that slot, with a clock on the
   start side and wifi, signal and battery icons on the end side. `time`, `contentColor` (dark in
   light mode, light in dark mode by default), `backgroundColor`, `signalLevel`, `wifiLevel`,
   `batteryLevel` and `isCharging` are customizable, and it scales with the bar height. Pass your
   own composable to the slot for a different look.
+- `SystemNavigationBar`: a ready-made navigation bar for the `navigationBar` slot, in
+  `SystemNavigationBarStyle.Gesture` (a centered handle, the default, for the default 24 dp bar)
+  or `ThreeButton` (back, home and recents, usually with `navigationBarHeight = 48.dp`).
+  `contentColor` (follows dark mode like `SystemStatusBar`) and `backgroundColor` are
+  customizable, and it scales with the bar height.
 - `DisplayConfig`: the simulated display (`Phone`, `Tablet7`, `Tablet10` presets, or your own).
   `screenWidth` / `screenHeight`, `densityDpi`, `fontScale` and `isDarkMode` reach the content
   through `LocalConfiguration` and `LocalDensity`, so `isSystemInDarkTheme()` follows `isDarkMode`.
@@ -186,7 +194,7 @@ The plugin:
 
 | Module | Kind | Contents |
 |---|---|---|
-| `compose-play-store-assets` | Android library (Maven Central) | `@PlayStoreAsset`, `DeviceMockup`, `SystemStatusBar`, `DisplayConfig`, `FrameConfig` |
+| `compose-play-store-assets` | Android library (Maven Central) | `@PlayStoreAsset`, `DeviceMockup`, `SystemStatusBar`, `SystemNavigationBar`, `DisplayConfig`, `FrameConfig` |
 | `compose-play-store-assets-renderer` | Android library (Maven Central) | Classpath scanner and render entry point; only on the isolated render classpath |
 | `compose-play-store-assets-gradle-plugin` | Gradle plugin (included build, Gradle Plugin Portal) | Build type, dependency wiring, tasks |
 | `sample-app` | Android app | Mock finance app with en/cs/es strings, used as the end-to-end demo |
@@ -201,6 +209,8 @@ Releasing is described in [PUBLISHING.md](PUBLISHING.md).
 - [x] `DeviceMockup` with phone / 7" tablet / 10" tablet presets, an optional frame with shadow, and
   `DisplayConfig` dark mode, density and font scale applied to the content
 - [x] Optional status bar overlay in `DeviceMockup` with a customizable `SystemStatusBar`
+- [x] Optional navigation bar overlay in `DeviceMockup` with `SystemNavigationBar` (gesture handle
+  or three buttons)
 - [x] `generatePlayStoreAssets` task with output in `build/outputs/play-store-assets/`
 - [x] Isolated build type, kept out of `test` / `check`; no KSP or code generation (classpath scanning)
 - [x] Clear build errors for duplicate or invalid names and unrenderable functions

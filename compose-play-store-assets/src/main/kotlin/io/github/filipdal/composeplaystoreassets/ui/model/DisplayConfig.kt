@@ -36,8 +36,11 @@ import io.github.filipdal.composeplaystoreassets.ui.components.DeviceMockup
  *   status bar. Defaults to 24.dp.
  * @param navigationBarHeight Height of the simulated navigation bar in dp, reported as the bottom
  *   inset of `WindowInsets.navigationBars` (and of `systemBars`, `safeDrawing`, `safeContent`).
- *   Defaults to 24.dp, the size of the gesture navigation handle area; `0.dp` means no
- *   navigation bar.
+ *   Nothing is drawn in the bar area unless a `navigationBar` is passed to [DeviceMockup], which
+ *   is then drawn at this height (for example
+ *   [io.github.filipdal.composeplaystoreassets.ui.components.SystemNavigationBar]). Defaults to
+ *   24.dp, the size of the gesture navigation handle area; three-button navigation usually uses
+ *   48.dp. `0.dp` means no navigation bar.
  */
 @Immutable
 public data class DisplayConfig(
