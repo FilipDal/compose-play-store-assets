@@ -29,7 +29,7 @@ object TestProjects {
     private val libraryProperties = Properties().apply {
         File(repoRoot, "gradle.properties").reader().use(::load)
     }
-    private val libraryGroup: String = libraryProperties.getProperty("GROUP")
+    val libraryGroup: String = libraryProperties.getProperty("GROUP")
 
     private val libraryBuild: File by lazy { writeLibraryBuild() }
 
