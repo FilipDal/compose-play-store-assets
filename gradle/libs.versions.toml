@@ -3,6 +3,7 @@ agp = "9.1.1"
 kotlin = "2.3.20"
 composeBom = "2026.03.01"
 androidxActivity = "1.13.0"
+androidxCore = "1.16.0"
 junit = "4.13.2"
 # Renderer dependencies. They reach consumers only through compose-play-store-assets-renderer,
 # which the plugin adds to the isolated playStoreAssets unit-test classpath.
@@ -25,6 +26,9 @@ compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-material-icons = { group = "androidx.compose.material", name = "material-icons-core" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
+
+# AndroidX
+androidx-core = { module = "androidx.core:core", version.ref = "androidxCore" }
 
 # Sample app
 androidx-activity = { module = "androidx.activity:activity-ktx", version.ref = "androidxActivity" }
