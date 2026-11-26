@@ -72,10 +72,6 @@ jobs:
         with:
           cache-read-only: true
 
-      # gradlew is stored without the executable bit in git.
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
-
       # Same checks as CI, minus the slow plugin functional tests, which CI already ran on main.
       - name: Build and check
         run: ./gradlew build :compose-play-store-assets-gradle-plugin:test :compose-play-store-assets-gradle-plugin:apiCheck
