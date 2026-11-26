@@ -24,6 +24,8 @@ import io.github.filipdal.composeplaystoreassets.PlayStoreAsset
 import io.github.filipdal.composeplaystoreassets.sample.SampleApp
 import io.github.filipdal.composeplaystoreassets.sample.Screen
 import io.github.filipdal.composeplaystoreassets.ui.components.DeviceMockup
+import io.github.filipdal.composeplaystoreassets.ui.components.SystemNavigationBar
+import io.github.filipdal.composeplaystoreassets.ui.components.SystemNavigationBarStyle
 import io.github.filipdal.composeplaystoreassets.ui.components.SystemStatusBar
 import io.github.filipdal.composeplaystoreassets.ui.model.DisplayConfig
 import io.github.filipdal.composeplaystoreassets.ui.model.FrameConfig
@@ -85,6 +87,7 @@ fun PlayStoreDashboardScreenPhone() {
                 displayConfig = DisplayConfig.Phone,
                 frameConfig = phoneFrame,
                 statusBar = { SystemStatusBar() },
+                navigationBar = { SystemNavigationBar() },
             ) {
                 SampleApp(Screen.Transactions)
             }
@@ -97,6 +100,7 @@ fun PlayStoreDashboardScreenPhone() {
                 displayConfig = DisplayConfig.Phone,
                 frameConfig = phoneFrame,
                 statusBar = { SystemStatusBar() },
+                navigationBar = { SystemNavigationBar() },
             ) {
                 SampleApp(Screen.Dashboard)
             }
@@ -135,6 +139,7 @@ fun PlayStoreTransactionsDetailScreenPhone() {
             displayConfig = DisplayConfig.Phone,
             frameConfig = phoneFrame,
             statusBar = { SystemStatusBar() },
+            navigationBar = { SystemNavigationBar() },
         ) {
             SampleApp(Screen.TransactionDetail(1))
         }
@@ -169,9 +174,10 @@ fun PlayStoreHomeScreenTablet10() {
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth(fraction = 0.8f),
-            displayConfig = DisplayConfig.Tablet10,
+            displayConfig = DisplayConfig.Tablet10.copy(navigationBarHeight = 48.dp),
             frameConfig = tabletFrame,
             statusBar = { SystemStatusBar() },
+            navigationBar = { SystemNavigationBar(style = SystemNavigationBarStyle.ThreeButton) },
         ) {
             SampleApp(Screen.Dashboard)
         }

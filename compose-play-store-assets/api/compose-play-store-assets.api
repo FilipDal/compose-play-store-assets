@@ -3,7 +3,19 @@ public abstract interface annotation class io/github/filipdal/composeplaystoreas
 }
 
 public final class io/github/filipdal/composeplaystoreassets/ui/components/DeviceMockupKt {
-	public static final fun DeviceMockup (Landroidx/compose/ui/Modifier;Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;Lio/github/filipdal/composeplaystoreassets/ui/model/FrameConfig;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun DeviceMockup (Landroidx/compose/ui/Modifier;Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;Lio/github/filipdal/composeplaystoreassets/ui/model/FrameConfig;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class io/github/filipdal/composeplaystoreassets/ui/components/SystemNavigationBarKt {
+	public static final fun SystemNavigationBar-eaDK9VM (Landroidx/compose/ui/Modifier;Lio/github/filipdal/composeplaystoreassets/ui/components/SystemNavigationBarStyle;JJLandroidx/compose/runtime/Composer;II)V
+}
+
+public final class io/github/filipdal/composeplaystoreassets/ui/components/SystemNavigationBarStyle : java/lang/Enum {
+	public static final field Gesture Lio/github/filipdal/composeplaystoreassets/ui/components/SystemNavigationBarStyle;
+	public static final field ThreeButton Lio/github/filipdal/composeplaystoreassets/ui/components/SystemNavigationBarStyle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/filipdal/composeplaystoreassets/ui/components/SystemNavigationBarStyle;
+	public static fun values ()[Lio/github/filipdal/composeplaystoreassets/ui/components/SystemNavigationBarStyle;
 }
 
 public final class io/github/filipdal/composeplaystoreassets/ui/components/SystemStatusBarKt {

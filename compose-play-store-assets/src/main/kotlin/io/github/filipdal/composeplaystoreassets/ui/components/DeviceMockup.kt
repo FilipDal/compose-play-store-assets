@@ -82,11 +82,15 @@ import kotlin.math.roundToInt
  * composition locals are overridden: Android resources loaded through `LocalContext` (for example
  * `values-night` qualifiers) still resolve against the host configuration.
  *
- * Nothing is drawn in the status bar area unless [statusBar] is set; then that composable is
- * drawn there on top of the screen content, for example the ready-made [SystemStatusBar]:
+ * Nothing is drawn in the status bar area unless [statusBar] is set, and nothing in the navigation
+ * bar area unless [navigationBar] is set; each is then drawn there on top of the screen content,
+ * for example the ready-made [SystemStatusBar] and [SystemNavigationBar]:
  *
  * ```
- * DeviceMockup(statusBar = { SystemStatusBar() }) {
+ * DeviceMockup(
+ *     statusBar = { SystemStatusBar() },
+ *     navigationBar = { SystemNavigationBar() },
+ * ) {
  *     YourScreen()
  * }
  * ```
@@ -102,6 +106,12 @@ import kotlin.math.roundToInt
  *   [DisplayConfig.isDarkMode]). It only overlays the area that the status bar inset already
  *   reserves, so the insets reported to the content do not change. `null` (the default) draws
  *   nothing.
+ * @param navigationBar Optional navigation bar drawn on top of the screen content, such as
+ *   [SystemNavigationBar]. It is placed at the bottom of the screen, inside the screen clip, and
+ *   gets constraints of exactly the full screen width and [DisplayConfig.navigationBarHeight]. It
+ *   sees the same simulated environment as [screenContent] and [statusBar]. It only overlays the
+ *   area that the navigation bar inset already reserves, so the insets reported to the content do
+ *   not change. `null` (the default) draws nothing.
  * @param screenContent Content rendered inside the simulated screen viewport.
  */
 @Composable
@@ -110,6 +120,7 @@ public fun DeviceMockup(
     displayConfig: DisplayConfig = DisplayConfig.Phone,
     frameConfig: FrameConfig? = null,
     statusBar: (@Composable () -> Unit)? = null,
+    navigationBar: (@Composable () -> Unit)? = null,
     screenContent: @Composable BoxScope.() -> Unit,
 ) {
     val deviceSize = deviceSize(displayConfig, frameConfig)
@@ -130,6 +141,7 @@ public fun DeviceMockup(
                     displayConfig = displayConfig,
                     modifier = Modifier.matchParentSize(),
                     statusBar = statusBar,
+                    navigationBar = navigationBar,
                     content = screenContent,
                 )
                 return@CompositionLocalProvider
@@ -156,6 +168,7 @@ public fun DeviceMockup(
                         .matchParentSize()
                         .clip(RoundedCornerShape(innerCornerRadius(frameConfig))),
                     statusBar = statusBar,
+                    navigationBar = navigationBar,
                     content = screenContent,
                 )
             }
@@ -166,19 +179,22 @@ public fun DeviceMockup(
 /**
  * Hosts [content] in the screen area and provides the [LocalConfiguration] (and therefore
  * [isSystemInDarkTheme]) and the window insets of the simulated device. [statusBar], if any, is
- * drawn on top of [content] in the top [DisplayConfig.statusBarHeight] of the screen.
+ * drawn on top of [content] in the top [DisplayConfig.statusBarHeight] of the screen, and
+ * [navigationBar], if any, in the bottom [DisplayConfig.navigationBarHeight].
  *
  * Compose reads window insets from the view in `LocalView`, so the content runs in its own
  * [SimulatedWindowView], a nested compose view that reports [simulatedWindowInsets] instead of the
  * insets of the host window. That view provides its own `LocalDensity` and `LocalConfiguration`,
  * so the simulated ones (the mockup's density, read here) are provided again inside it. The status
- * bar is composed inside that view too, so it sees the same density and configuration.
+ * and navigation bars are composed inside that view too, so they see the same density and
+ * configuration.
  */
 @Composable
 private fun SimulatedScreen(
     displayConfig: DisplayConfig,
     modifier: Modifier,
     statusBar: (@Composable () -> Unit)?,
+    navigationBar: (@Composable () -> Unit)?,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val density = LocalDensity.current
@@ -193,6 +209,8 @@ private fun SimulatedScreen(
     val currentContent by rememberUpdatedState(content)
     val currentStatusBar by rememberUpdatedState(statusBar)
     val currentStatusBarHeight by rememberUpdatedState(displayConfig.statusBarHeight)
+    val currentNavigationBar by rememberUpdatedState(navigationBar)
+    val currentNavigationBarHeight by rememberUpdatedState(displayConfig.navigationBarHeight)
     AndroidView(
         modifier = modifier,
         factory = { context ->
@@ -211,6 +229,17 @@ private fun SimulatedScreen(
                                         .align(Alignment.TopStart)
                                         .fillMaxWidth()
                                         .height(currentStatusBarHeight),
+                                    propagateMinConstraints = true,
+                                ) {
+                                    bar()
+                                }
+                            }
+                            currentNavigationBar?.let { bar ->
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomStart)
+                                        .fillMaxWidth()
+                                        .height(currentNavigationBarHeight),
                                     propagateMinConstraints = true,
                                 ) {
                                     bar()
