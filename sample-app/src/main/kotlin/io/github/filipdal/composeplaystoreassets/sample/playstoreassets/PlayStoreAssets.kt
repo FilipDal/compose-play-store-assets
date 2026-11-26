@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import io.github.filipdal.composeplaystoreassets.PlayStoreAsset
 import io.github.filipdal.composeplaystoreassets.sample.SampleApp
 import io.github.filipdal.composeplaystoreassets.sample.Screen
+import io.github.filipdal.composeplaystoreassets.templates.ShowcaseTemplate
 import io.github.filipdal.composeplaystoreassets.ui.components.DeviceMockup
 import io.github.filipdal.composeplaystoreassets.ui.components.SystemNavigationBar
 import io.github.filipdal.composeplaystoreassets.ui.components.SystemNavigationBarStyle
@@ -112,37 +114,16 @@ fun PlayStoreDashboardScreenPhone() {
 @Preview(widthDp = 1080, heightDp = 1920)
 @Composable
 fun PlayStoreTransactionsDetailScreenPhone() {
-    Column(
-        modifier = Modifier
-            .background(Color(0xFFB4D9EF))
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 64.dp)
+    ShowcaseTemplate(
+        headline = "Keep your finance under control.",
+        subtitle = "Every payment, in detail.",
+        background = SolidColor(Color(0xFFB4D9EF)),
+        displayConfig = DisplayConfig.Phone,
+        frameConfig = phoneFrame,
+        statusBar = { SystemStatusBar() },
+        navigationBar = { SystemNavigationBar() },
     ) {
-        Text(
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(
-                    horizontal = 64.dp,
-                    vertical = 48.dp
-                ),
-            text = "Keep your finance under control.",
-            color = Color.Black,
-            textAlign = TextAlign.Center,
-            fontSize = 92.sp,
-            lineHeight = 120.sp
-        )
-        DeviceMockup(
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .fillMaxWidth(fraction = 0.8f),
-            displayConfig = DisplayConfig.Phone,
-            frameConfig = phoneFrame,
-            statusBar = { SystemStatusBar() },
-            navigationBar = { SystemNavigationBar() },
-        ) {
-            SampleApp(Screen.TransactionDetail(1))
-        }
+        SampleApp(Screen.TransactionDetail(1))
     }
 }
 

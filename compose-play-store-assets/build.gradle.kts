@@ -69,6 +69,7 @@ apiValidation {
     ignoredClasses += "io.github.filipdal.composeplaystoreassets.ui.components.ComposableSingletons\$DeviceMockupKt"
     ignoredClasses += "io.github.filipdal.composeplaystoreassets.ui.components.ComposableSingletons\$SystemStatusBarKt"
     ignoredClasses += "io.github.filipdal.composeplaystoreassets.ui.components.ComposableSingletons\$SystemNavigationBarKt"
+    ignoredClasses += "io.github.filipdal.composeplaystoreassets.templates.ComposableSingletons\$ShowcaseTemplateKt"
 }
 
 // Maven Central. Coordinates and POM come from gradle.properties (root and this module's).

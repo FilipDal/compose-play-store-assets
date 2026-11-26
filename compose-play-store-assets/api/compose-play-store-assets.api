@@ -2,6 +2,22 @@ public abstract interface annotation class io/github/filipdal/composeplaystoreas
 	public abstract fun name ()Ljava/lang/String;
 }
 
+public final class io/github/filipdal/composeplaystoreassets/templates/ShowcaseTemplateDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/filipdal/composeplaystoreassets/templates/ShowcaseTemplateDefaults;
+	public final fun getBackground ()Landroidx/compose/ui/graphics/Brush;
+	public final fun getHeadlineStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getPhoneFrame ()Lio/github/filipdal/composeplaystoreassets/ui/model/FrameConfig;
+	public final fun getSubtitleStyle ()Landroidx/compose/ui/text/TextStyle;
+}
+
+public final class io/github/filipdal/composeplaystoreassets/templates/ShowcaseTemplateKt {
+	public static final fun CroppedShowcaseTemplate (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/graphics/Brush;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;Lio/github/filipdal/composeplaystoreassets/ui/model/FrameConfig;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun CroppedShowcaseTemplate (Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Brush;Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;Lio/github/filipdal/composeplaystoreassets/ui/model/FrameConfig;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ShowcaseTemplate (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/graphics/Brush;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;Lio/github/filipdal/composeplaystoreassets/ui/model/FrameConfig;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun ShowcaseTemplate (Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Brush;Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;Lio/github/filipdal/composeplaystoreassets/ui/model/FrameConfig;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class io/github/filipdal/composeplaystoreassets/ui/components/DeviceMockupKt {
 	public static final fun DeviceMockup (Landroidx/compose/ui/Modifier;Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;Lio/github/filipdal/composeplaystoreassets/ui/model/FrameConfig;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
