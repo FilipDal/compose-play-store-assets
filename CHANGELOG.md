@@ -30,8 +30,9 @@ and `compose-play-store-assets-renderer` go to Maven Central, all at the same ve
 - `DeviceMockup` composable with `DisplayConfig` presets (`Phone`, `Tablet7`, `Tablet10`) and an
   optional `FrameConfig` frame with shadow. `DisplayConfig.isDarkMode`, `densityDpi` and `fontScale`
   reach the content through `LocalConfiguration` and `LocalDensity`; the content is laid out at
-  exactly `screenWidth` dp and clipped to the frame's inner corners. Android resources read through
-  `LocalContext` (such as `values-night`) still follow the host configuration.
+  exactly `screenWidth` dp and clipped to the frame's inner corners. `LocalContext` wraps the host
+  context with resources built from the same configuration, so `stringResource`, `colorResource`,
+  `painterResource` and qualifiers such as `values-night` follow `DisplayConfig` too.
 - Simulated window insets in `DeviceMockup`: `DisplayConfig.statusBarHeight` and
   `navigationBarHeight` (24 dp by default in every preset, `0.dp` for no bar) are reported to the
   content as `WindowInsets.statusBars` and `navigationBars` in device dp, and therefore through
