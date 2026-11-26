@@ -3,7 +3,11 @@ public abstract interface annotation class io/github/filipdal/composeplaystoreas
 }
 
 public final class io/github/filipdal/composeplaystoreassets/ui/components/DeviceMockupKt {
-	public static final fun DeviceMockup (Landroidx/compose/ui/Modifier;Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;Lio/github/filipdal/composeplaystoreassets/ui/model/FrameConfig;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun DeviceMockup (Landroidx/compose/ui/Modifier;Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;Lio/github/filipdal/composeplaystoreassets/ui/model/FrameConfig;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class io/github/filipdal/composeplaystoreassets/ui/components/SystemStatusBarKt {
+	public static final fun SystemStatusBar-njYn8yo (Landroidx/compose/ui/Modifier;Ljava/lang/String;JJLjava/lang/Integer;Ljava/lang/Integer;FZLandroidx/compose/runtime/Composer;II)V
 }
 
 public final class io/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig {

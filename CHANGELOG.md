@@ -37,6 +37,12 @@ and `compose-play-store-assets-renderer` go to Maven Central, all at the same ve
   content as `WindowInsets.statusBars` and `navigationBars` in device dp, and therefore through
   `systemBars`, `safeDrawing` and `safeContent`. Edge-to-edge screens such as a material3 `Scaffold`
   lay out inside the bars as on a real device; the host window's insets never reach the content.
+- Optional status bar overlay: `DeviceMockup(statusBar = { SystemStatusBar() }) { ... }` draws a
+  status bar on top of the screen content, across the screen width and `statusBarHeight` tall,
+  without changing the insets. `SystemStatusBar` is a platform-neutral bar drawn in code (clock,
+  wifi, signal and battery with optional charging bolt) with a customizable `time`, `contentColor`
+  (follows the mockup's dark mode by default), `backgroundColor`, `signalLevel`, `wifiLevel`,
+  `batteryLevel` and `isCharging`. It scales with the bar height. Without the slot nothing is drawn.
 - Build failures that list every problem at once: duplicate or invalid asset names, private
   functions, functions that are not `@Composable` or are declared in a class, parameters without
   default values, more than one `@Preview`, and no assets found.

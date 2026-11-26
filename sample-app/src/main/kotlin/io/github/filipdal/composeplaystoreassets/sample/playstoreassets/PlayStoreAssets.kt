@@ -24,6 +24,7 @@ import io.github.filipdal.composeplaystoreassets.PlayStoreAsset
 import io.github.filipdal.composeplaystoreassets.sample.SampleApp
 import io.github.filipdal.composeplaystoreassets.sample.Screen
 import io.github.filipdal.composeplaystoreassets.ui.components.DeviceMockup
+import io.github.filipdal.composeplaystoreassets.ui.components.SystemStatusBar
 import io.github.filipdal.composeplaystoreassets.ui.model.DisplayConfig
 import io.github.filipdal.composeplaystoreassets.ui.model.FrameConfig
 
@@ -82,7 +83,8 @@ fun PlayStoreDashboardScreenPhone() {
                     .align(Alignment.Center)
                     .rotate(25f),
                 displayConfig = DisplayConfig.Phone,
-                frameConfig = phoneFrame
+                frameConfig = phoneFrame,
+                statusBar = { SystemStatusBar() },
             ) {
                 SampleApp(Screen.Transactions)
             }
@@ -93,7 +95,8 @@ fun PlayStoreDashboardScreenPhone() {
                     .offset(y = 180.dp, x = 120.dp)
                     .rotate(45f),
                 displayConfig = DisplayConfig.Phone,
-                frameConfig = phoneFrame
+                frameConfig = phoneFrame,
+                statusBar = { SystemStatusBar() },
             ) {
                 SampleApp(Screen.Dashboard)
             }
@@ -130,7 +133,8 @@ fun PlayStoreTransactionsDetailScreenPhone() {
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth(fraction = 0.8f),
             displayConfig = DisplayConfig.Phone,
-            frameConfig = phoneFrame
+            frameConfig = phoneFrame,
+            statusBar = { SystemStatusBar() },
         ) {
             SampleApp(Screen.TransactionDetail(1))
         }
@@ -166,7 +170,8 @@ fun PlayStoreHomeScreenTablet10() {
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth(fraction = 0.8f),
             displayConfig = DisplayConfig.Tablet10,
-            frameConfig = tabletFrame
+            frameConfig = tabletFrame,
+            statusBar = { SystemStatusBar() },
         ) {
             SampleApp(Screen.Dashboard)
         }
