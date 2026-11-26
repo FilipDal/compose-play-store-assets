@@ -67,6 +67,7 @@ dependencies {
 apiValidation {
     // Compose compiler output with hash-based member names; not API.
     ignoredClasses += "io.github.filipdal.composeplaystoreassets.ui.components.ComposableSingletons\$DeviceMockupKt"
+    ignoredClasses += "io.github.filipdal.composeplaystoreassets.ui.components.ComposableSingletons\$SystemStatusBarKt"
 }
 
 // Maven Central. Coordinates and POM come from gradle.properties (root and this module's).
