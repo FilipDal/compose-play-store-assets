@@ -32,6 +32,11 @@ and `compose-play-store-assets-renderer` go to Maven Central, all at the same ve
   reach the content through `LocalConfiguration` and `LocalDensity`; the content is laid out at
   exactly `screenWidth` dp and clipped to the frame's inner corners. Android resources read through
   `LocalContext` (such as `values-night`) still follow the host configuration.
+- Simulated window insets in `DeviceMockup`: `DisplayConfig.statusBarHeight` and
+  `navigationBarHeight` (24 dp by default in every preset, `0.dp` for no bar) are reported to the
+  content as `WindowInsets.statusBars` and `navigationBars` in device dp, and therefore through
+  `systemBars`, `safeDrawing` and `safeContent`. Edge-to-edge screens such as a material3 `Scaffold`
+  lay out inside the bars as on a real device; the host window's insets never reach the content.
 - Build failures that list every problem at once: duplicate or invalid asset names, private
   functions, functions that are not `@Composable` or are declared in a class, parameters without
   default values, more than one `@Preview`, and no assets found.

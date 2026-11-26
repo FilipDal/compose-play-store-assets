@@ -5,8 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -130,6 +133,34 @@ class DeviceMockupScreenshotTest {
         assertEquals(1.3f, config.fontScale, 0f)
         assertDpEquals(360.dp, checkNotNull(contentWidth))
         assertDpEquals(800.dp, checkNotNull(contentHeight))
+    }
+
+    @Test
+    fun `content padded by system bar insets starts below the status bar`() {
+        val image = capture("device_mockup_insets.png", DisplayConfig.Phone) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.White)
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.systemBars)
+                        .background(Color.Black)
+                )
+            }
+        }
+
+        // The screen area spans y = 20 until 820 (exclusive). The default status bar is 24 dp, so
+        // the padded content starts at y = 44; the 24 dp navigation bar ends it at y = 796.
+        assertEquals(Color.White.toArgb(), image.getRGB(200, 43))
+        assertEquals(Color.Black.toArgb(), image.getRGB(200, 44))
+        assertEquals(Color.Black.toArgb(), image.getRGB(200, 795))
+        assertEquals(Color.White.toArgb(), image.getRGB(200, 796))
+        // No side insets: the padded content reaches the frame on the left and right.
+        assertEquals(Color.Black.toArgb(), image.getRGB(21, 420))
+        assertEquals(Color.Black.toArgb(), image.getRGB(378, 420))
     }
 
     @Test

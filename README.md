@@ -102,6 +102,9 @@ The runtime library provides:
   `screenWidth` / `screenHeight`, `densityDpi`, `fontScale` and `isDarkMode` reach the content
   through `LocalConfiguration` and `LocalDensity`, so `isSystemInDarkTheme()` follows `isDarkMode`.
   Android resources read through `LocalContext` (for example `values-night`) still follow the host.
+  `statusBarHeight` and `navigationBarHeight` (24 dp each by default, `0.dp` for none) become the
+  content's `WindowInsets.statusBars` / `navigationBars`, so edge-to-edge screens keep their top
+  and bottom bars clear of the system bars as on a real phone, and host window insets never leak in.
 - `FrameConfig`: frame color, thickness, corner radius and shadow.
 
 The build fails, listing every problem, when two assets share a `name`, a `name` is not a valid file

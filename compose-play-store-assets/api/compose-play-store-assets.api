@@ -9,20 +9,24 @@ public final class io/github/filipdal/composeplaystoreassets/ui/components/Devic
 public final class io/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig {
 	public static final field $stable I
 	public static final field Companion Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig$Companion;
-	public synthetic fun <init> (FFIZFILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (FFIZFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFIZFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFIZFFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-D9Ej5fM ()F
 	public final fun component2-D9Ej5fM ()F
 	public final fun component3 ()I
 	public final fun component4 ()Z
 	public final fun component5 ()F
-	public final fun copy-ixp7dh8 (FFIZF)Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;
-	public static synthetic fun copy-ixp7dh8$default (Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;FFIZFILjava/lang/Object;)Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;
+	public final fun component6-D9Ej5fM ()F
+	public final fun component7-D9Ej5fM ()F
+	public final fun copy-jgfNxUc (FFIZFFF)Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;
+	public static synthetic fun copy-jgfNxUc$default (Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;FFIZFFFILjava/lang/Object;)Lio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDensityDpi ()I
 	public final fun getFontScale ()F
+	public final fun getNavigationBarHeight-D9Ej5fM ()F
 	public final fun getScreenHeight-D9Ej5fM ()F
 	public final fun getScreenWidth-D9Ej5fM ()F
+	public final fun getStatusBarHeight-D9Ej5fM ()F
 	public fun hashCode ()I
 	public final fun isDarkMode ()Z
 	public fun toString ()Ljava/lang/String;

@@ -1,7 +1,9 @@
 package io.github.filipdal.composeplaystoreassets.ui.components
 
+import android.content.Context
 import android.content.res.Configuration
 import android.graphics.BlurMaskFilter
+import android.view.WindowInsets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -15,7 +17,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCompositionContext
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,6 +43,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.graphics.Insets
+import androidx.core.view.WindowInsetsCompat
 import io.github.filipdal.composeplaystoreassets.ui.model.DisplayConfig
 import io.github.filipdal.composeplaystoreassets.ui.model.FrameConfig
 import kotlin.math.min
@@ -56,10 +67,18 @@ import kotlin.math.roundToInt
  * - [LocalConfiguration] is a copy of the host configuration with the `uiMode` night bits,
  *   `densityDpi`, `screenWidthDp`, `screenHeightDp`, `smallestScreenWidthDp`, `orientation` and
  *   `fontScale` taken from [displayConfig] (see [DisplayConfig] for what each field affects);
+ * - window insets: `WindowInsets.statusBars` has a top inset of [DisplayConfig.statusBarHeight]
+ *   and `WindowInsets.navigationBars` a bottom inset of [DisplayConfig.navigationBarHeight], in
+ *   device dp, so `systemBars`, `safeDrawing` and `safeContent` cover both bars. Every other inset
+ *   type (`ime`, `displayCutout`, gestures, left and right sides) is 0, and the insets of the host
+ *   window never reach the content. Edge-to-edge screens therefore lay out as on a real phone,
+ *   with their top and bottom bars inside the insets;
  * - when a frame is drawn, the content is clipped to the inner rounded corners of the frame.
  *
- * Only composition locals are overridden: Android resources loaded through `LocalContext` (for
- * example `values-night` qualifiers) still resolve against the host configuration.
+ * To receive its own insets, the screen content is hosted in a separate Android view inside the
+ * mockup, whose composition inherits the composition locals of the caller. Apart from insets, only
+ * composition locals are overridden: Android resources loaded through `LocalContext` (for example
+ * `values-night` qualifiers) still resolve against the host configuration.
  *
  * @param modifier Modifier applied to the outer aspect-ratio container.
  * @param displayConfig Simulated screen size, density, dark mode and font scale.
@@ -125,7 +144,12 @@ public fun DeviceMockup(
 
 /**
  * Hosts [content] in the screen area and provides the [LocalConfiguration] (and therefore
- * [isSystemInDarkTheme]) of the simulated device.
+ * [isSystemInDarkTheme]) and the window insets of the simulated device.
+ *
+ * Compose reads window insets from the view in `LocalView`, so the content runs in its own
+ * [SimulatedWindowView], a nested compose view that reports [simulatedWindowInsets] instead of the
+ * insets of the host window. That view provides its own `LocalDensity` and `LocalConfiguration`,
+ * so the simulated ones (the mockup's density, read here) are provided again inside it.
  */
 @Composable
 private fun SimulatedScreen(
@@ -133,13 +157,96 @@ private fun SimulatedScreen(
     modifier: Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val density = LocalDensity.current
     val hostConfiguration = LocalConfiguration.current
     val configuration = remember(hostConfiguration, displayConfig) {
         simulatedConfiguration(hostConfiguration, displayConfig)
     }
-    CompositionLocalProvider(LocalConfiguration provides configuration) {
-        Box(modifier = modifier, content = content)
+    val insets = remember(displayConfig, density) { simulatedWindowInsets(displayConfig, density) }
+    val parentComposition = rememberCompositionContext()
+    val currentDensity by rememberUpdatedState(density)
+    val currentConfiguration by rememberUpdatedState(configuration)
+    val currentContent by rememberUpdatedState(content)
+    AndroidView(
+        modifier = modifier,
+        factory = { context ->
+            SimulatedWindowView(context).apply {
+                setParentCompositionContext(parentComposition)
+                setContent {
+                    CompositionLocalProvider(
+                        LocalDensity provides currentDensity,
+                        LocalConfiguration provides currentConfiguration,
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize(), content = currentContent)
+                    }
+                }
+            }
+        },
+        update = { view -> view.simulatedInsets = insets },
+    )
+}
+
+/**
+ * Window insets of the device in [displayConfig]: the status bar at the top and the navigation bar
+ * at the bottom, converted to pixels with [density], the density of the mockup (not of the host).
+ * Every other inset type is empty.
+ */
+internal fun simulatedWindowInsets(displayConfig: DisplayConfig, density: Density): WindowInsetsCompat {
+    val statusBars = Insets.of(0, with(density) { displayConfig.statusBarHeight.roundToPx() }, 0, 0)
+    val navigationBars =
+        Insets.of(0, 0, 0, with(density) { displayConfig.navigationBarHeight.roundToPx() })
+    return WindowInsetsCompat.Builder()
+        .setInsets(WindowInsetsCompat.Type.statusBars(), statusBars)
+        .setInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars(), statusBars)
+        .setInsets(WindowInsetsCompat.Type.navigationBars(), navigationBars)
+        .setInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars(), navigationBars)
+        .setVisible(WindowInsetsCompat.Type.systemBars(), true)
+        .build()
+}
+
+/**
+ * A compose view that acts as the window of the simulated device: whatever window insets the host
+ * dispatches to it are replaced by [simulatedInsets] before they reach its content.
+ */
+private class SimulatedWindowView(context: Context) : AbstractComposeView(context) {
+
+    private var windowContent: (@Composable () -> Unit)? by mutableStateOf(null)
+
+    /** Insets dispatched to the content, in pixels. Setting them dispatches them right away. */
+    var simulatedInsets: WindowInsetsCompat = WindowInsetsCompat.Builder().build()
+        set(value) {
+            field = value
+            dispatchSimulatedInsets()
+        }
+
+    fun setContent(content: @Composable () -> Unit) {
+        windowContent = content
+        if (isAttachedToWindow) createComposition()
     }
+
+    @Composable
+    override fun Content() {
+        windowContent?.invoke()
+    }
+
+    // Insets coming from the host window (or from the AndroidView holder, which re-dispatches them
+    // when it moves) never reach the content.
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets =
+        super.dispatchApplyWindowInsets(simulatedPlatformInsets())
+
+    // Compose asks for insets (requestApplyInsets) when it starts listening for them. Answer right
+    // away instead of asking the host window, which may dispatch late or not reach this view.
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun requestFitSystemWindows() {
+        dispatchSimulatedInsets()
+    }
+
+    private fun dispatchSimulatedInsets() {
+        super.dispatchApplyWindowInsets(simulatedPlatformInsets())
+    }
+
+    // Never null: toWindowInsets() only returns null below API 20, and minSdk is 23.
+    private fun simulatedPlatformInsets(): WindowInsets = checkNotNull(simulatedInsets.toWindowInsets())
 }
 
 /**

@@ -27,6 +27,15 @@ import io.github.filipdal.composeplaystoreassets.ui.components.DeviceMockup
  * @param fontScale Font scale of the simulated device (e.g. 1.0f for default, 1.3f for larger
  *   text). Applied to `LocalDensity.fontScale`, so `sp` sizes scale accordingly, and reported as
  *   `LocalConfiguration.fontScale`.
+ * @param statusBarHeight Height of the simulated status bar in dp, reported to the content as the
+ *   top inset of `WindowInsets.statusBars` (and therefore of `systemBars`, `safeDrawing` and
+ *   `safeContent`). Edge-to-edge content that pads by these insets, such as a material3 `Scaffold`,
+ *   starts this far below the top of the screen. Nothing is drawn in the bar area by the mockup.
+ *   `0.dp` means no status bar. Defaults to 24.dp.
+ * @param navigationBarHeight Height of the simulated navigation bar in dp, reported as the bottom
+ *   inset of `WindowInsets.navigationBars` (and of `systemBars`, `safeDrawing`, `safeContent`).
+ *   Defaults to 24.dp, the size of the gesture navigation handle area; `0.dp` means no
+ *   navigation bar.
  */
 @Immutable
 public data class DisplayConfig(
@@ -34,7 +43,9 @@ public data class DisplayConfig(
     val screenHeight: Dp,
     val densityDpi: Int,
     val isDarkMode: Boolean = false,
-    val fontScale: Float = 1.0f
+    val fontScale: Float = 1.0f,
+    val statusBarHeight: Dp = 24.dp,
+    val navigationBarHeight: Dp = 24.dp,
 ) {
     public companion object {
         public val Phone: DisplayConfig = DisplayConfig(

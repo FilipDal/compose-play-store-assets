@@ -53,6 +53,8 @@ dependencies {
     api(platform(libs.compose.bom))
     api(libs.compose.ui)
     api(libs.compose.foundation)
+    // WindowInsetsCompat / ViewCompat for the simulated window insets in DeviceMockup.
+    implementation(libs.androidx.core)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
 
