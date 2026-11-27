@@ -39,10 +39,6 @@ jobs:
           restore-keys: |
             test-kit-${{ runner.os }}-
 
-      # gradlew is stored without the executable bit in git.
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
-
       # Runtime library, renderer and sample: assemble, unit tests, lint and apiCheck.
       - name: Build
         run: ./gradlew build
