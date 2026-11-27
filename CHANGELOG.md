@@ -60,6 +60,12 @@ and `compose-play-store-assets-renderer` go to Maven Central, all at the same ve
   and default font sizes are relative to the canvas. Both pass `displayConfig`, `frameConfig`,
   `statusBar` and `navigationBar` through to the mockup, have an overload with a
   `headline: @Composable () -> Unit` slot, and take their defaults from `ShowcaseTemplateDefaults`.
+- `FeatureGraphicTemplate` in the templates package for the 1024×500 Google Play feature graphic:
+  the headline and optional subtitle (or your own `headline` slot, such as a logo) on the left and
+  a `DeviceMockup` on the right, optionally tilted with `deviceRotation` or bleeding off the bottom
+  edge with `deviceCropped`. It takes the same `background`, text styles, `displayConfig`,
+  `frameConfig` and bar slots as the showcase templates. The sample app has a `feature_graphic`
+  asset.
 - Build failures that list every problem at once: duplicate or invalid asset names, private
   functions, functions that are not `@Composable` or are declared in a class, parameters without
   default values, more than one `@Preview`, and no assets found.
