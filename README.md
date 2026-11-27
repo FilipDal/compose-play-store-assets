@@ -138,7 +138,8 @@ The runtime library provides:
 - `DisplayConfig`: the simulated display (`Phone`, `Tablet7`, `Tablet10` presets, or your own).
   `screenWidth` / `screenHeight`, `densityDpi`, `fontScale` and `isDarkMode` reach the content
   through `LocalConfiguration` and `LocalDensity`, so `isSystemInDarkTheme()` follows `isDarkMode`.
-  Android resources read through `LocalContext` (for example `values-night`) still follow the host.
+  `LocalContext` resources use the same configuration, so `stringResource`, `colorResource`,
+  `painterResource` and qualifiers such as `values-night` or `drawable-night` follow it too.
   `statusBarHeight` and `navigationBarHeight` (24 dp each by default, `0.dp` for none) become the
   content's `WindowInsets.statusBars` / `navigationBars`, so edge-to-edge screens keep their top
   and bottom bars clear of the system bars as on a real phone, and host window insets never leak in.
@@ -154,6 +155,32 @@ The build fails, listing every problem, when two assets share a `name`, a `name`
 name (letters, digits, `.`, `_`, `-`), an annotated function is private, not `@Composable`,
 declared in a class instead of at top level or in an `object`, has parameters without default
 values or more than one `@Preview`, or when no asset is found at all.
+
+### Google Play checks
+
+After rendering, every image is classified by its size and checked against the Google Play upload
+rules of its class
+([Play Console Help: Add preview assets](https://support.google.com/googleplay/android-developer/answer/9866151)):
+
+| Size | Class | Rules |
+|---|---|---|
+| 1024×500 | Feature graphic | JPEG or 24-bit PNG (no alpha) |
+| 512×512 | App icon | 32-bit PNG (with alpha), at most 1024 KB |
+| anything else | Screenshot | JPEG or 24-bit PNG (no alpha); each side from 320 px to 3840 px; the long side at most 2.3× the short side; at most 8 MB |
+
+Feature graphics and screenshots are flattened onto white and written as 24-bit PNGs, so they never
+have an alpha channel. Icons keep their alpha.
+
+`generatePlayStoreAssets` fails with one message that lists every problem of every asset, for
+example `dashboard_phone (400x2000): long side is more than 2.3x the short side`. To get warnings
+instead and keep the images:
+
+```kotlin
+// app/build.gradle.kts
+playStoreAssets {
+    failOnPlayStoreViolations.set(false)
+}
+```
 
 ## Isolation from your tests
 
@@ -214,7 +241,8 @@ The plugin:
 2. adds the runtime library to `implementation`, and the renderer (which brings Robolectric,
    Roborazzi, JUnit and ClassGraph) to `testPlayStoreAssetsImplementation` only;
 3. points that variant's test task at the renderer class alone, and takes the task out of `test`;
-4. registers `generatePlayStoreAssets` (group "play store assets").
+4. registers `generatePlayStoreAssets` (group "play store assets"), which also reports images that
+   break a Google Play upload rule.
 
 ## Modules
 
@@ -237,10 +265,14 @@ Releasing is described in [PUBLISHING.md](PUBLISHING.md).
 - [x] Optional status bar overlay in `DeviceMockup` with a customizable `SystemStatusBar`
 - [x] Optional navigation bar overlay in `DeviceMockup` with `SystemNavigationBar` (gesture handle
   or three buttons)
+- [x] `values-night` and other qualified resources read through `LocalContext` follow
+  `DisplayConfig` inside `DeviceMockup`
 - [x] **Templates:** `ShowcaseTemplate` and `CroppedShowcaseTemplate` in the runtime library
 - [x] `generatePlayStoreAssets` task with output in `build/outputs/play-store-assets/`
 - [x] Isolated build type, kept out of `test` / `check`; no KSP or code generation (classpath scanning)
 - [x] Clear build errors for duplicate or invalid names and unrenderable functions
+- [x] **Play Store checks:** fail or warn when an image breaks Play size, aspect-ratio, alpha or
+  file-size rules; screenshots and feature graphics are written without alpha
 - [x] Gradle TestKit functional tests for the plugin; unit tests for the scanner and `DeviceMockup`
 - [x] Publishing setup with explicit API and API dumps (see [PUBLISHING.md](PUBLISHING.md))
 
@@ -248,10 +280,7 @@ Releasing is described in [PUBLISHING.md](PUBLISHING.md).
 
 - [ ] **Localization:** render every asset for each locale, output into a folder per locale, for
   example `play-store-assets/en-US/dashboard_phone.png`
-- [ ] **Play Store checks:** fail or warn when an image breaks Play size or aspect-ratio rules
 - [ ] **Feature graphic** (1024×500) as a supported asset
-- [ ] **`values-night` resources:** make Android resources read through `LocalContext` follow
-  `DisplayConfig.isDarkMode`, not only `isSystemInDarkTheme()`
 
 ## Design principles
 

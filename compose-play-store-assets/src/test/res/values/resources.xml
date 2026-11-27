@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Test-only resources with night variants in values-night, for DeviceMockupResourcesTest. -->
+<resources>
+    <string name="test_mode_name">day</string>
+    <color name="test_mode_color">#FF00FF00</color>
+</resources>

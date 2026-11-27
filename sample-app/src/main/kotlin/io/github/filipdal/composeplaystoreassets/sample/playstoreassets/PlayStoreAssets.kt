@@ -127,6 +127,45 @@ fun PlayStoreTransactionsDetailScreenPhone() {
     }
 }
 
+@PlayStoreAsset(name = "dashboard_dark_phone")
+@Preview(widthDp = 1080, heightDp = 1920)
+@Composable
+fun PlayStoreDashboardScreenDarkPhone() {
+    Column(
+        modifier = Modifier
+            .background(Color(0xFF1F2933))
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 64.dp)
+    ) {
+        Text(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(
+                    horizontal = 64.dp,
+                    vertical = 48.dp
+                ),
+            text = "Easy on the eyes, day and night.",
+            color = Color.White,
+            textAlign = TextAlign.Center,
+            fontSize = 92.sp,
+            lineHeight = 120.sp
+        )
+        // isDarkMode switches the app theme and its values-night resources (the greeting).
+        DeviceMockup(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .fillMaxWidth(fraction = 0.8f),
+            displayConfig = DisplayConfig.Phone.copy(isDarkMode = true),
+            frameConfig = phoneFrame,
+            statusBar = { SystemStatusBar() },
+            navigationBar = { SystemNavigationBar() },
+        ) {
+            SampleApp(Screen.Dashboard)
+        }
+    }
+}
+
 @PlayStoreAsset(name = "dashboard_tablet10")
 @Preview(widthDp = 1080, heightDp = 1920)
 @Composable

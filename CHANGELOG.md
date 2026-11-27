@@ -30,8 +30,9 @@ and `compose-play-store-assets-renderer` go to Maven Central, all at the same ve
 - `DeviceMockup` composable with `DisplayConfig` presets (`Phone`, `Tablet7`, `Tablet10`) and an
   optional `FrameConfig` frame with shadow. `DisplayConfig.isDarkMode`, `densityDpi` and `fontScale`
   reach the content through `LocalConfiguration` and `LocalDensity`; the content is laid out at
-  exactly `screenWidth` dp and clipped to the frame's inner corners. Android resources read through
-  `LocalContext` (such as `values-night`) still follow the host configuration.
+  exactly `screenWidth` dp and clipped to the frame's inner corners. `LocalContext` wraps the host
+  context with resources built from the same configuration, so `stringResource`, `colorResource`,
+  `painterResource` and qualifiers such as `values-night` follow `DisplayConfig` too.
 - Simulated window insets in `DeviceMockup`: `DisplayConfig.statusBarHeight` and
   `navigationBarHeight` (24 dp by default in every preset, `0.dp` for no bar) are reported to the
   content as `WindowInsets.statusBars` and `navigationBars` in device dp, and therefore through
@@ -62,6 +63,13 @@ and `compose-play-store-assets-renderer` go to Maven Central, all at the same ve
 - Build failures that list every problem at once: duplicate or invalid asset names, private
   functions, functions that are not `@Composable` or are declared in a class, parameters without
   default values, more than one `@Preview`, and no assets found.
+- Google Play checks after rendering: each image is classified by size (1024×500 feature graphic,
+  512×512 app icon, anything else a screenshot) and checked against the Play upload rules of its
+  class: screenshot sides from 320 px to 3840 px with the long side at most 2.3× the short side and
+  at most 8 MB, icon at most 1024 KB. Screenshots and feature graphics are flattened onto white and
+  written as 24-bit PNGs without alpha; icons keep their alpha. `generatePlayStoreAssets` fails
+  with one message listing every problem per asset, or warns with
+  `playStoreAssets { failOnPlayStoreViolations.set(false) }`.
 - The runtime library supports `minSdk` 23 and needs Compose UI and Foundation, not Material 3.
 - Kotlin explicit API mode and checked-in public API dumps for all published modules.
 

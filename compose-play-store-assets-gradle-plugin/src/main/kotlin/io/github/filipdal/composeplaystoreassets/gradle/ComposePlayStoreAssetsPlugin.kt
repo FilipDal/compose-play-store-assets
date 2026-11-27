@@ -9,6 +9,7 @@ import com.android.build.api.variant.HostTest
 import com.android.build.api.variant.HostTestBuilder
 import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import com.android.build.api.variant.Variant
+import org.gradle.api.GradleException
 import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Plugin
 import org.gradle.api.file.ArchiveOperations
@@ -17,6 +18,8 @@ import org.gradle.api.Task
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.attributes.Attribute
+import org.gradle.api.logging.Logger
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
@@ -47,21 +50,27 @@ import javax.inject.Inject
  *   and it is removed from the `test` lifecycle task, so `test` / `check` never render, and
  *   `generatePlayStoreAssets` never runs the consumer's tests.
  * - Other test tasks are not configured at all.
+ *
+ * After rendering, `generatePlayStoreAssets` reports images that break a Google Play upload rule
+ * (see the renderer's `PlayStoreAssetChecks`). It fails by default; see [PlayStoreAssetsExtension].
  */
 public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
     private val archives: ArchiveOperations,
 ) : Plugin<Project> {
 
     override fun apply(project: Project) {
+        val extension = project.extensions.create(EXTENSION_NAME, PlayStoreAssetsExtension::class.java).apply {
+            failOnPlayStoreViolations.convention(true)
+        }
         project.pluginManager.withPlugin("com.android.application") {
             val components = project.extensions.getByType(ApplicationAndroidComponentsExtension::class.java)
             components.finalizeDsl { addBuildType(it.buildTypes) }
-            configure(project, components)
+            configure(project, components, extension)
         }
         project.pluginManager.withPlugin("com.android.library") {
             val components = project.extensions.getByType(LibraryAndroidComponentsExtension::class.java)
             components.finalizeDsl { addBuildType(it.buildTypes) }
-            configure(project, components)
+            configure(project, components, extension)
         }
     }
 
@@ -72,11 +81,20 @@ public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
         }
     }
 
-    private fun configure(project: Project, components: AndroidComponentsExtension<*, *, *>) {
+    private fun configure(
+        project: Project,
+        components: AndroidComponentsExtension<*, *, *>,
+        extension: PlayStoreAssetsExtension,
+    ) {
+        // Filled in by onVariants below, read when the task runs.
+        val renderedVariants = mutableListOf<RenderedVariant>()
+        val failOnViolations = extension.failOnPlayStoreViolations
         val generateTask = project.tasks.register(GENERATE_TASK) { task ->
             task.group = TASK_GROUP
             task.description =
-                "Render all @PlayStoreAsset composables to PNG files in build/outputs/play-store-assets/."
+                "Render all @PlayStoreAsset composables to PNG files in build/outputs/play-store-assets/ " +
+                "and check them against the Google Play upload rules."
+            task.doLast { reportRenderedVariants(it.logger, renderedVariants, failOnViolations) }
         }
 
         project.dependencies.add("implementation", RUNTIME_COORDINATES)
@@ -112,8 +130,13 @@ public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
             val outputDir = project.layout.buildDirectory
                 .dir(if (variant.flavorName.isNullOrEmpty()) OUTPUT_PATH else "$OUTPUT_PATH/${variant.flavorName}")
                 .get().asFile
+            val checkReport = project.layout.buildDirectory
+                .file("$CHECK_REPORT_PATH/${variant.name}/play-store-checks.txt")
+                .get().asFile
 
-            hostTest.configureTestTask { test -> configureRenderTask(project, variant, hostTest, test, outputDir) }
+            hostTest.configureTestTask { test ->
+                configureRenderTask(project, variant, hostTest, test, outputDir, checkReport)
+            }
 
             renderTaskNames += testTaskName
 
@@ -123,14 +146,19 @@ public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
             val testCompileTasks = setOf("compile${componentName}Kotlin", "compile${componentName}JavaWithJavac")
             project.tasks.named { it in testCompileTasks }.configureEach { it.enabled = false }
 
-            generateTask.configure { task ->
-                task.dependsOn(testTaskName)
-                task.doLast { it.logger.lifecycle("Play Store assets written to: ${outputDir.absolutePath}") }
-            }
+            renderedVariants += RenderedVariant(variant.flavorName.orEmpty(), outputDir, checkReport)
+            generateTask.configure { task -> task.dependsOn(testTaskName) }
         }
     }
 
-    private fun configureRenderTask(project: Project, variant: Variant, hostTest: HostTest, test: Test, outputDir: File) {
+    private fun configureRenderTask(
+        project: Project,
+        variant: Variant,
+        hostTest: HostTest,
+        test: Test,
+        outputDir: File,
+        checkReport: File,
+    ) {
         test.description = "Renders @PlayStoreAsset composables of ${variant.name}. Use $GENERATE_TASK."
 
         // Discover only the renderer class: the test classes dirs are replaced by the renderer
@@ -150,10 +178,13 @@ public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
         test.systemProperty("roborazzi.test.record", "true")
         test.systemProperty(OUTPUT_DIR_PROPERTY, outputDir.absolutePath)
         test.outputs.dir(outputDir).withPropertyName("playStoreAssets")
+        test.systemProperty(CHECK_REPORT_PROPERTY, checkReport.absolutePath)
+        test.outputs.file(checkReport).withPropertyName("playStoreChecks")
         test.doFirst {
             // Start from an empty directory so renamed or removed assets do not linger.
             outputDir.deleteRecursively()
             outputDir.mkdirs()
+            checkReport.delete()
         }
 
         // Report problems (duplicate names, private functions, ...) with their full message.
@@ -192,6 +223,46 @@ public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
         private const val RENDERER_CONFIGURATION = "testPlayStoreAssetsImplementation"
         private const val RENDERER_CLASS = "io.github.filipdal.composeplaystoreassets.renderer.PlayStoreAssetsRenderer"
         private const val OUTPUT_DIR_PROPERTY = "composeplaystoreassets.outputDir"
+        private const val CHECK_REPORT_PROPERTY = "composeplaystoreassets.checkReport"
+        private const val CHECK_REPORT_PATH = "intermediates/play-store-assets"
+        private const val EXTENSION_NAME = "playStoreAssets"
         private val ARTIFACT_TYPE = Attribute.of("artifactType", String::class.java)
     }
 }
+
+/** One rendered variant: its output directory and the renderer's Play Store check report. */
+private data class RenderedVariant(val flavorName: String, val outputDir: File, val checkReport: File)
+
+/**
+ * Logs where each variant's images are, then reports every Play Store violation in one message:
+ * as a build failure, or as a warning when `failOnPlayStoreViolations` is false.
+ */
+private fun reportRenderedVariants(
+    logger: Logger,
+    variants: List<RenderedVariant>,
+    failOnViolations: Provider<Boolean>,
+) {
+    val violations = variants.flatMap { variant ->
+        logger.lifecycle("Play Store assets written to: ${variant.outputDir.absolutePath}")
+        val lines = variant.checkReport.takeIf { it.isFile }?.readLines().orEmpty().filter { it.isNotBlank() }
+        // With product flavors, asset names repeat per flavor: prefix them like the output folder.
+        if (variant.flavorName.isEmpty()) lines else lines.map { "${variant.flavorName}/$it" }
+    }
+    if (violations.isEmpty()) return
+
+    val message = buildString {
+        appendLine("${violations.size} Play Store asset(s) break the Google Play upload rules:")
+        violations.forEach { appendLine(" - $it") }
+        append("Rules: $PLAY_STORE_RULES_URL")
+    }
+    if (failOnViolations.get()) {
+        throw GradleException(
+            "$message\nTo report these as warnings instead, set " +
+                "playStoreAssets { failOnPlayStoreViolations.set(false) }.",
+        )
+    }
+    logger.warn("Warning: $message")
+}
+
+// "Add preview assets to showcase your app" in the Play Console Help.
+private const val PLAY_STORE_RULES_URL = "https://support.google.com/googleplay/android-developer/answer/9866151"

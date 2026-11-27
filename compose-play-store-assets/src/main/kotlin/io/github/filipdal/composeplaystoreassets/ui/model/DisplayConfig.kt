@@ -9,7 +9,9 @@ import io.github.filipdal.composeplaystoreassets.ui.components.DeviceMockup
  * Describes the simulated display that [DeviceMockup] renders its screen content in.
  *
  * Every field changes only what the screen content of a [DeviceMockup] sees; nothing outside the
- * mockup is affected.
+ * mockup is affected. The resources of `LocalContext` inside the mockup use the same configuration
+ * as `LocalConfiguration`, so resource qualifiers (`night`, density, `sw`/`w`/`h` dp, orientation)
+ * follow these fields too.
  *
  * @param screenWidth Width of the screen area in dp (e.g. 360.dp for a phone). The content is laid
  *   out in exactly this many dp horizontally, so `BoxWithConstraints` and `Modifier.fillMaxWidth`
@@ -18,12 +20,14 @@ import io.github.filipdal.composeplaystoreassets.ui.components.DeviceMockup
  * @param screenHeight Height of the screen area in dp (e.g. 800.dp for a phone). Same effects as
  *   [screenWidth] for the vertical axis and `LocalConfiguration.screenHeightDp`.
  * @param densityDpi Value reported as `LocalConfiguration.densityDpi` (e.g. 440 for xxhdpi), for
- *   content that reads it. It does not change the pixel size of the rendered output: the mockup
+ *   content that reads it, and used to pick density-qualified resources (such as
+ *   `drawable-xxhdpi`). It does not change the pixel size of the rendered output: the mockup
  *   scales its content to whatever pixel width it is given, so `LocalDensity.density` inside the
  *   mockup is derived from that width and [screenWidth], not from this value.
  * @param isDarkMode Sets the night bits of `LocalConfiguration.uiMode` to `UI_MODE_NIGHT_YES` or
- *   `UI_MODE_NIGHT_NO`, so `isSystemInDarkTheme()` returns this value inside the mockup. Android
- *   resources resolved through `LocalContext` (such as `values-night`) are not affected.
+ *   `UI_MODE_NIGHT_NO`, so `isSystemInDarkTheme()` returns this value inside the mockup, and
+ *   resources resolved through `LocalContext` use their `night` variants (such as `values-night`
+ *   or `drawable-night`) when it is `true`.
  * @param fontScale Font scale of the simulated device (e.g. 1.0f for default, 1.3f for larger
  *   text). Applied to `LocalDensity.fontScale`, so `sp` sizes scale accordingly, and reported as
  *   `LocalConfiguration.fontScale`.

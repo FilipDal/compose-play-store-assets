@@ -22,6 +22,11 @@ import org.robolectric.shadows.ShadowUiAutomation
  * `playStoreAssets` unit-test variant. It scans the classpath for `@PlayStoreAsset` functions and
  * renders each one with Robolectric + Roborazzi to `<outputDir>/<name>.png`, where `outputDir`
  * comes from the [OUTPUT_DIR_PROPERTY] system property.
+ *
+ * Each PNG is then prepared for Google Play (see [PlayStoreAssetChecks]): icons (512×512) keep
+ * their alpha, every other image is flattened onto white and written as a 24-bit PNG. Images that
+ * still break a Play rule are written, one line per asset, to the file named by
+ * [CHECK_REPORT_PROPERTY]. The plugin reads it and fails the build or warns.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -31,18 +36,25 @@ public class PlayStoreAssetsRenderer {
     public fun renderPlayStoreAssets() {
         val outputDir = System.getProperty(OUTPUT_DIR_PROPERTY)?.let(::File)
             ?: error("System property '$OUTPUT_DIR_PROPERTY' is not set. Run ./gradlew generatePlayStoreAssets.")
+        val reportFile = System.getProperty(CHECK_REPORT_PROPERTY)?.let(::File)
+            ?: error("System property '$CHECK_REPORT_PROPERTY' is not set. Run ./gradlew generatePlayStoreAssets.")
         ShadowUiAutomation.setAnimationScaleCompat(0f)
 
         val classLoader = javaClass.classLoader!!
-        PlayStoreAssetScanner.scan(classLoader).forEach { asset ->
-            try {
-                render(asset, classLoader, File(outputDir, "${asset.name}.png"))
+        val violations = PlayStoreAssetScanner.scan(classLoader).mapNotNull { asset ->
+            val file = File(outputDir, "${asset.name}.png")
+            val rendered = try {
+                render(asset, classLoader, file)
+                preparePlayStorePng(asset.name, file)
             } catch (e: Throwable) {
                 throw IllegalStateException(
                     "Failed to render @PlayStoreAsset '${asset.name}' (${asset.location}).", e
                 )
             }
+            PlayStoreAssetChecks.violation(rendered)
         }
+        reportFile.parentFile?.mkdirs()
+        reportFile.writeText(violations.joinToString(separator = "") { "$it\n" })
     }
 
     @OptIn(ExperimentalRoborazziApi::class)
@@ -69,6 +81,12 @@ public class PlayStoreAssetsRenderer {
     public companion object {
         /** System property with the absolute directory the PNG files are written to. */
         public const val OUTPUT_DIR_PROPERTY: String ="composeplaystoreassets.outputDir"
+
+        /**
+         * System property with the absolute path of the Play Store check report: one line per
+         * asset that breaks a Google Play rule, empty when every asset passes.
+         */
+        public const val CHECK_REPORT_PROPERTY: String = "composeplaystoreassets.checkReport"
     }
 }
 
