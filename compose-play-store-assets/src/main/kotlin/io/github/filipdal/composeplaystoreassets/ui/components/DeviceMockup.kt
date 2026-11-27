@@ -1,8 +1,12 @@
 package io.github.filipdal.composeplaystoreassets.ui.components
 
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.res.AssetManager
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.BlurMaskFilter
+import android.view.LayoutInflater
 import android.view.WindowInsets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,6 +42,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
@@ -69,6 +74,11 @@ import kotlin.math.roundToInt
  * - [LocalConfiguration] is a copy of the host configuration with the `uiMode` night bits,
  *   `densityDpi`, `screenWidthDp`, `screenHeightDp`, `smallestScreenWidthDp`, `orientation` and
  *   `fontScale` taken from [displayConfig] (see [DisplayConfig] for what each field affects);
+ * - `LocalContext` wraps the host context with resources built from that configuration, so
+ *   `stringResource`, `colorResource`, `painterResource` and other Android resources resolve with
+ *   the qualifiers of the simulated device, for example `values-night` and `drawable-night` when
+ *   [DisplayConfig.isDarkMode] is `true`. It still unwraps to the host Activity, and theme
+ *   attributes of the host theme still resolve;
  * - window insets: `WindowInsets.statusBars` has a top inset of [DisplayConfig.statusBarHeight]
  *   and `WindowInsets.navigationBars` a bottom inset of [DisplayConfig.navigationBarHeight], in
  *   device dp, so `systemBars`, `safeDrawing` and `safeContent` cover both bars. Every other inset
@@ -78,9 +88,10 @@ import kotlin.math.roundToInt
  * - when a frame is drawn, the content is clipped to the inner rounded corners of the frame.
  *
  * To receive its own insets, the screen content is hosted in a separate Android view inside the
- * mockup, whose composition inherits the composition locals of the caller. Apart from insets, only
- * composition locals are overridden: Android resources loaded through `LocalContext` (for example
- * `values-night` qualifiers) still resolve against the host configuration.
+ * mockup, whose composition inherits the composition locals of the caller. Apart from insets, the
+ * simulated device is visible only through these composition locals: resources read from another
+ * context, such as the host Activity or `LocalView.current.context`, still follow the host
+ * configuration.
  *
  * Nothing is drawn in the status bar area unless [statusBar] is set, and nothing in the navigation
  * bar area unless [navigationBar] is set; each is then drawn there on top of the screen content,
@@ -178,16 +189,18 @@ public fun DeviceMockup(
 
 /**
  * Hosts [content] in the screen area and provides the [LocalConfiguration] (and therefore
- * [isSystemInDarkTheme]) and the window insets of the simulated device. [statusBar], if any, is
+ * [isSystemInDarkTheme]), a [LocalContext] whose resources follow that configuration
+ * ([SimulatedConfigurationContext]) and the window insets of the simulated device. [statusBar], if any, is
  * drawn on top of [content] in the top [DisplayConfig.statusBarHeight] of the screen, and
  * [navigationBar], if any, in the bottom [DisplayConfig.navigationBarHeight].
  *
  * Compose reads window insets from the view in `LocalView`, so the content runs in its own
  * [SimulatedWindowView], a nested compose view that reports [simulatedWindowInsets] instead of the
- * insets of the host window. That view provides its own `LocalDensity` and `LocalConfiguration`,
- * so the simulated ones (the mockup's density, read here) are provided again inside it. The status
- * and navigation bars are composed inside that view too, so they see the same density and
- * configuration.
+ * insets of the host window. That view provides its own `LocalDensity`, `LocalConfiguration` and
+ * `LocalContext`, so the simulated ones (the mockup's density, read here) are provided again inside
+ * it. The view itself keeps the host context, so popups, insets dispatch and view interop work as
+ * before. The status and navigation bars are composed inside that view too, so they see the same
+ * density, configuration and context.
  */
 @Composable
 private fun SimulatedScreen(
@@ -199,13 +212,18 @@ private fun SimulatedScreen(
 ) {
     val density = LocalDensity.current
     val hostConfiguration = LocalConfiguration.current
+    val hostContext = LocalContext.current
     val configuration = remember(hostConfiguration, displayConfig) {
         simulatedConfiguration(hostConfiguration, displayConfig)
+    }
+    val context = remember(hostContext, configuration) {
+        SimulatedConfigurationContext(hostContext, configuration)
     }
     val insets = remember(displayConfig, density) { simulatedWindowInsets(displayConfig, density) }
     val parentComposition = rememberCompositionContext()
     val currentDensity by rememberUpdatedState(density)
     val currentConfiguration by rememberUpdatedState(configuration)
+    val currentContext by rememberUpdatedState(context)
     val currentContent by rememberUpdatedState(content)
     val currentStatusBar by rememberUpdatedState(statusBar)
     val currentStatusBarHeight by rememberUpdatedState(displayConfig.statusBarHeight)
@@ -220,6 +238,7 @@ private fun SimulatedScreen(
                     CompositionLocalProvider(
                         LocalDensity provides currentDensity,
                         LocalConfiguration provides currentConfiguration,
+                        LocalContext provides currentContext,
                     ) {
                         Box(modifier = Modifier.fillMaxSize()) {
                             currentContent()
@@ -315,6 +334,43 @@ private class SimulatedWindowView(context: Context) : AbstractComposeView(contex
 
     // Never null: toWindowInsets() only returns null below API 20, and minSdk is 23.
     private fun simulatedPlatformInsets(): WindowInsets = checkNotNull(simulatedInsets.toWindowInsets())
+}
+
+/**
+ * The `LocalContext` of the screen content: a [ContextWrapper] around the host context [base],
+ * so it still unwraps to the host Activity and delegates everything else to it, whose resources
+ * come from `createConfigurationContext(configuration)`. Resources (`stringResource`,
+ * `colorResource`, `painterResource`, ...) therefore resolve with the qualifiers of the simulated
+ * device: `night`, density, screen width and height, orientation and font scale.
+ *
+ * The theme is a copy of the host theme on those resources, so theme attributes still resolve and
+ * resources they reference follow the same qualifiers. Layout inflaters are cloned into this
+ * context, so views inflated by the content use its resources and theme too.
+ */
+internal class SimulatedConfigurationContext(
+    base: Context,
+    configuration: Configuration,
+) : ContextWrapper(base) {
+
+    private val configurationResources: Resources =
+        base.createConfigurationContext(configuration).resources
+
+    private val configurationTheme: Resources.Theme by lazy(LazyThreadSafetyMode.NONE) {
+        configurationResources.newTheme().apply { setTo(base.theme) }
+    }
+
+    private val layoutInflater: LayoutInflater by lazy(LazyThreadSafetyMode.NONE) {
+        LayoutInflater.from(base).cloneInContext(this)
+    }
+
+    override fun getResources(): Resources = configurationResources
+
+    override fun getAssets(): AssetManager = configurationResources.assets
+
+    override fun getTheme(): Resources.Theme = configurationTheme
+
+    override fun getSystemService(name: String): Any? =
+        if (name == LAYOUT_INFLATER_SERVICE) layoutInflater else super.getSystemService(name)
 }
 
 /**

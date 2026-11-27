@@ -1,0 +1,5 @@
+<resources>
+    <!-- Night variant: shows in the dark-mode Play Store asset, where DeviceMockup resolves
+         resources with DisplayConfig.isDarkMode. -->
+    <string name="dashboard_greeting">Good evening, Alex</string>
+</resources>

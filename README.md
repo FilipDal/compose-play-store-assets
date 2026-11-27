@@ -118,7 +118,8 @@ The runtime library provides:
 - `DisplayConfig`: the simulated display (`Phone`, `Tablet7`, `Tablet10` presets, or your own).
   `screenWidth` / `screenHeight`, `densityDpi`, `fontScale` and `isDarkMode` reach the content
   through `LocalConfiguration` and `LocalDensity`, so `isSystemInDarkTheme()` follows `isDarkMode`.
-  Android resources read through `LocalContext` (for example `values-night`) still follow the host.
+  `LocalContext` resources use the same configuration, so `stringResource`, `colorResource`,
+  `painterResource` and qualifiers such as `values-night` or `drawable-night` follow it too.
   `statusBarHeight` and `navigationBarHeight` (24 dp each by default, `0.dp` for none) become the
   content's `WindowInsets.statusBars` / `navigationBars`, so edge-to-edge screens keep their top
   and bottom bars clear of the system bars as on a real phone, and host window insets never leak in.
@@ -211,6 +212,8 @@ Releasing is described in [PUBLISHING.md](PUBLISHING.md).
 - [x] Optional status bar overlay in `DeviceMockup` with a customizable `SystemStatusBar`
 - [x] Optional navigation bar overlay in `DeviceMockup` with `SystemNavigationBar` (gesture handle
   or three buttons)
+- [x] `values-night` and other qualified resources read through `LocalContext` follow
+  `DisplayConfig` inside `DeviceMockup`
 - [x] `generatePlayStoreAssets` task with output in `build/outputs/play-store-assets/`
 - [x] Isolated build type, kept out of `test` / `check`; no KSP or code generation (classpath scanning)
 - [x] Clear build errors for duplicate or invalid names and unrenderable functions
@@ -225,8 +228,6 @@ Releasing is described in [PUBLISHING.md](PUBLISHING.md).
   `ShowcaseTemplate(headline, background) { YourScreen() }`
 - [ ] **Play Store checks:** fail or warn when an image breaks Play size or aspect-ratio rules
 - [ ] **Feature graphic** (1024×500) as a supported asset
-- [ ] **`values-night` resources:** make Android resources read through `LocalContext` follow
-  `DisplayConfig.isDarkMode`, not only `isSystemInDarkTheme()`
 
 ## Design principles
 
