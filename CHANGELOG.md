@@ -53,6 +53,13 @@ and `compose-play-store-assets-renderer` go to Maven Central, all at the same ve
   `navigationBarHeight = 48.dp`), with a customizable `contentColor` (follows the mockup's dark
   mode by default) and `backgroundColor`. It scales with the bar height. Without the slot nothing
   is drawn.
+- Showcase templates in `io.github.filipdal.composeplaystoreassets.templates`, built on
+  Compose Foundation only: `ShowcaseTemplate(headline, subtitle, background) { YourScreen() }`
+  puts a headline and optional subtitle at the top of the canvas and fits a `DeviceMockup` below
+  it, and `CroppedShowcaseTemplate` shows a larger device that bleeds off the bottom edge. Padding
+  and default font sizes are relative to the canvas. Both pass `displayConfig`, `frameConfig`,
+  `statusBar` and `navigationBar` through to the mockup, have an overload with a
+  `headline: @Composable () -> Unit` slot, and take their defaults from `ShowcaseTemplateDefaults`.
 - Build failures that list every problem at once: duplicate or invalid asset names, private
   functions, functions that are not `@Composable` or are declared in a class, parameters without
   default values, more than one `@Preview`, and no assets found.

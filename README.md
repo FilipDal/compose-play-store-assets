@@ -96,6 +96,26 @@ fun DashboardPhoneAsset() {
 
 With product flavors, each flavor writes to `build/outputs/play-store-assets/<flavor>/`.
 
+For the common layout of a headline above a device, use a ready-made template instead of building
+it yourself. Padding and font sizes scale with the canvas:
+
+```kotlin
+@PlayStoreAsset(name = "transactions_phone")
+@Preview(widthDp = 1080, heightDp = 1920)
+@Composable
+fun TransactionsPhoneAsset() {
+    ShowcaseTemplate(
+        headline = stringResource(R.string.store_headline_transactions),
+        subtitle = stringResource(R.string.store_subtitle_transactions),
+        background = SolidColor(Color(0xFFB4D9EF)),
+        statusBar = { SystemStatusBar() },
+        navigationBar = { SystemNavigationBar() },
+    ) {
+        TransactionsScreen(state = MockData.transactions)
+    }
+}
+```
+
 The runtime library provides:
 
 - `@PlayStoreAsset(name)`: marks an asset. `name` is the PNG file name.
@@ -124,6 +144,12 @@ The runtime library provides:
   content's `WindowInsets.statusBars` / `navigationBars`, so edge-to-edge screens keep their top
   and bottom bars clear of the system bars as on a real phone, and host window insets never leak in.
 - `FrameConfig`: frame color, thickness, corner radius and shadow.
+- Templates in `io.github.filipdal.composeplaystoreassets.templates`: `ShowcaseTemplate` (headline
+  and optional subtitle on top, the device fitted below) and `CroppedShowcaseTemplate` (a larger
+  device that bleeds off the bottom edge). Both take a `background` brush, text styles,
+  `displayConfig`, `frameConfig` and the `statusBar` / `navigationBar` slots of `DeviceMockup`, and
+  have an overload with a `headline` slot for your own composable. `ShowcaseTemplateDefaults` holds
+  their default background, text styles and phone frame.
 
 The build fails, listing every problem, when two assets share a `name`, a `name` is not a valid file
 name (letters, digits, `.`, `_`, `-`), an annotated function is private, not `@Composable`,
@@ -222,7 +248,7 @@ The plugin:
 
 | Module | Kind | Contents |
 |---|---|---|
-| `compose-play-store-assets` | Android library (Maven Central) | `@PlayStoreAsset`, `DeviceMockup`, `SystemStatusBar`, `SystemNavigationBar`, `DisplayConfig`, `FrameConfig` |
+| `compose-play-store-assets` | Android library (Maven Central) | `@PlayStoreAsset`, `DeviceMockup`, `SystemStatusBar`, `SystemNavigationBar`, `DisplayConfig`, `FrameConfig`, showcase templates |
 | `compose-play-store-assets-renderer` | Android library (Maven Central) | Classpath scanner and render entry point; only on the isolated render classpath |
 | `compose-play-store-assets-gradle-plugin` | Gradle plugin (included build, Gradle Plugin Portal) | Build type, dependency wiring, tasks |
 | `sample-app` | Android app | Mock finance app with en/cs/es strings, used as the end-to-end demo |
@@ -241,6 +267,7 @@ Releasing is described in [PUBLISHING.md](PUBLISHING.md).
   or three buttons)
 - [x] `values-night` and other qualified resources read through `LocalContext` follow
   `DisplayConfig` inside `DeviceMockup`
+- [x] **Templates:** `ShowcaseTemplate` and `CroppedShowcaseTemplate` in the runtime library
 - [x] `generatePlayStoreAssets` task with output in `build/outputs/play-store-assets/`
 - [x] Isolated build type, kept out of `test` / `check`; no KSP or code generation (classpath scanning)
 - [x] Clear build errors for duplicate or invalid names and unrenderable functions
@@ -253,8 +280,6 @@ Releasing is described in [PUBLISHING.md](PUBLISHING.md).
 
 - [ ] **Localization:** render every asset for each locale, output into a folder per locale, for
   example `play-store-assets/en-US/dashboard_phone.png`
-- [ ] **Templates:** ready-made layouts in the runtime library, such as
-  `ShowcaseTemplate(headline, background) { YourScreen() }`
 - [ ] **Feature graphic** (1024×500) as a supported asset
 
 ## Design principles
