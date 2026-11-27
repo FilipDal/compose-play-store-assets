@@ -56,4 +56,10 @@
     <string name="detail_mark_reviewed">Mark as reviewed</string>
     <string name="detail_delete">Delete transaction</string>
     <string name="action_back">Back</string>
+
+    <!-- Play Store asset headlines (PlayStoreAssets.kt), rendered per locale. -->
+    <string name="store_headline_dashboard">Keep your finance under control.\n\nNever miss\na payment.</string>
+    <string name="store_headline_transactions">Keep your finance under control.</string>
+    <string name="store_subtitle_transactions">Every payment, in detail.</string>
+    <string name="store_headline_dark">Easy on the eyes, day and night.</string>
 </resources>

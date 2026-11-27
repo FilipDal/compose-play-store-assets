@@ -15,5 +15,6 @@ public final class io/github/filipdal/composeplaystoreassets/gradle/ComposePlayS
 public abstract class io/github/filipdal/composeplaystoreassets/gradle/PlayStoreAssetsExtension {
 	public fun <init> ()V
 	public abstract fun getFailOnPlayStoreViolations ()Lorg/gradle/api/provider/Property;
+	public abstract fun getLocales ()Lorg/gradle/api/provider/ListProperty;
 }
 

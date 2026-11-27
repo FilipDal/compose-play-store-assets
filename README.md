@@ -156,6 +156,38 @@ name (letters, digits, `.`, `_`, `-`), an annotated function is private, not `@C
 declared in a class instead of at top level or in an `object`, has parameters without default
 values or more than one `@Preview`, or when no asset is found at all.
 
+### Locales
+
+Store listings are localized, so screenshots usually are too. List the locales in the build script,
+as BCP 47 language tags, and every asset is rendered once per locale:
+
+```kotlin
+// app/build.gradle.kts
+playStoreAssets {
+    locales.set(listOf("en-US", "de-DE", "cs-CZ"))
+}
+```
+
+```
+./gradlew generatePlayStoreAssets
+→ app/build/outputs/play-store-assets/en-US/dashboard_phone.png
+→ app/build/outputs/play-store-assets/de-DE/dashboard_phone.png
+→ app/build/outputs/play-store-assets/cs-CZ/dashboard_phone.png
+```
+
+Each folder is named exactly as its tag is written, so use the Play Console locale codes (`en-US`,
+`es-419`, ...) to hand the folders to Gradle Play Publisher or fastlane as they are. With product
+flavors the locale folders are inside the flavor folder. The list is empty by default, which keeps
+one image per asset and no locale folder.
+
+The locale applies to the whole render, inside `DeviceMockup` too: `stringResource` and other
+resources resolve your `values-<lang>` translations, `LocalConfiguration.current.locales` and the
+default `java.util.Locale` (number, currency and date formatting) follow it, and right-to-left
+languages such as `ar` lay out right to left when your app declares `android:supportsRtl="true"`,
+as on a device. Write headlines with `stringResource` to translate them too. An invalid tag fails
+the build with a message that names it. The [Google Play checks](#google-play-checks) run on every
+locale's images and name the folder, for example `cs-CZ/dashboard_phone`.
+
 ### Google Play checks
 
 After rendering, every image is classified by its size and checked against the Google Play upload
@@ -231,7 +263,7 @@ testPlayStoreAssetsUnitTest   isolated "playStoreAssets" build type (copy of deb
         │  ClassGraph scans the classpath for @PlayStoreAsset, checks the declarations,
         │  then Robolectric + Roborazzi render each one
         ▼
-build/outputs/play-store-assets/<name>.png
+build/outputs/play-store-assets/[<locale>/]<name>.png
 ```
 
 The plugin:
@@ -269,6 +301,8 @@ Releasing is described in [PUBLISHING.md](PUBLISHING.md).
   `DisplayConfig` inside `DeviceMockup`
 - [x] **Templates:** `ShowcaseTemplate` and `CroppedShowcaseTemplate` in the runtime library
 - [x] `generatePlayStoreAssets` task with output in `build/outputs/play-store-assets/`
+- [x] **Localization:** `playStoreAssets { locales }` renders every asset for each locale, into a
+  folder per locale, for example `play-store-assets/en-US/dashboard_phone.png`
 - [x] Isolated build type, kept out of `test` / `check`; no KSP or code generation (classpath scanning)
 - [x] Clear build errors for duplicate or invalid names and unrenderable functions
 - [x] **Play Store checks:** fail or warn when an image breaks Play size, aspect-ratio, alpha or
@@ -278,8 +312,6 @@ Releasing is described in [PUBLISHING.md](PUBLISHING.md).
 
 ### Planned
 
-- [ ] **Localization:** render every asset for each locale, output into a folder per locale, for
-  example `play-store-assets/en-US/dashboard_phone.png`
 - [ ] **Feature graphic** (1024×500) as a supported asset
 
 ## Design principles
@@ -300,11 +332,7 @@ system.
 
 ## Open questions
 
-1. **Locale selection.** Take locales from the app's `values-*` folders, from AGP
-   `localeFilters` / `generateLocaleConfig`, or from an explicit list in a plugin extension?
-2. **Output naming.** Use Play Console locale codes (`en-US`) so the folder can go straight to Gradle
-   Play Publisher / fastlane, or Android qualifiers (`values-cs`)?
-3. **Where assets live.** Assets are in the main source set today, so their code ships in release
+1. **Where assets live.** Assets are in the main source set today, so their code ships in release
    unless R8 removes it. Keep that, or support a dedicated source set?
 
 ## Run the sample
@@ -313,7 +341,7 @@ system.
 ./gradlew :sample-app:generatePlayStoreAssets
 ```
 
-PNGs appear in `sample-app/build/outputs/play-store-assets/`. To run it against artifacts published
+PNGs appear in `sample-app/build/outputs/play-store-assets/en-US/` and `cs-CZ/`. To run it against artifacts published
 to mavenLocal instead of the local projects, see [PUBLISHING.md](PUBLISHING.md#try-a-local-build-from-mavenlocal).
 
 ## Ticket factory (development harness)
