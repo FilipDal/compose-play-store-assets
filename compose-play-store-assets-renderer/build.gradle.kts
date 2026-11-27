@@ -29,6 +29,13 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
+    testOptions {
+        unitTests.all { test ->
+            // Roborazzi only renders when a task type is set (PlayStoreAssetLocalesTest renders).
+            test.systemProperty("roborazzi.test.record", "true")
+        }
+    }
 }
 
 kotlin {

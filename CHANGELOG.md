@@ -76,6 +76,13 @@ and `compose-play-store-assets-renderer` go to Maven Central, all at the same ve
   written as 24-bit PNGs without alpha; icons keep their alpha. `generatePlayStoreAssets` fails
   with one message listing every problem per asset, or warns with
   `playStoreAssets { failOnPlayStoreViolations.set(false) }`.
+- Localized assets: `playStoreAssets { locales.set(listOf("en-US", "cs-CZ")) }` (BCP 47 tags)
+  renders every asset once per locale to `play-store-assets[/<flavor>]/<locale>/<name>.png`, with
+  the locale applied to the whole Robolectric environment, so `stringResource`,
+  `LocalConfiguration.locales`, the default `java.util.Locale` and the right-to-left layout
+  direction follow it, inside `DeviceMockup` too. Each locale's images get the Google Play checks.
+  Empty by default, which keeps the flat layout. The list is an input of the render task, and an
+  invalid tag fails the build with a message that names it.
 - The runtime library supports `minSdk` 23 and needs Compose UI and Foundation, not Material 3.
 - Kotlin explicit API mode and checked-in public API dumps for all published modules.
 

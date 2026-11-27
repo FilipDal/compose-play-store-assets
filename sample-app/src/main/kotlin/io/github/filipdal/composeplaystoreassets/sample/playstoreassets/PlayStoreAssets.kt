@@ -16,12 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.filipdal.composeplaystoreassets.PlayStoreAsset
+import io.github.filipdal.composeplaystoreassets.sample.R
 import io.github.filipdal.composeplaystoreassets.sample.SampleApp
 import io.github.filipdal.composeplaystoreassets.sample.Screen
 import io.github.filipdal.composeplaystoreassets.templates.FeatureGraphicTemplate
@@ -70,7 +72,7 @@ fun PlayStoreDashboardScreenPhone() {
                     horizontal = 64.dp,
                     vertical = 48.dp
                 ),
-            text = "Keep your finance under control.\n\nNever miss\na payment.",
+            text = stringResource(R.string.store_headline_dashboard),
             color = Color.Black,
             textAlign = TextAlign.Start,
             fontSize = 92.sp,
@@ -116,8 +118,8 @@ fun PlayStoreDashboardScreenPhone() {
 @Composable
 fun PlayStoreTransactionsDetailScreenPhone() {
     ShowcaseTemplate(
-        headline = "Keep your finance under control.",
-        subtitle = "Every payment, in detail.",
+        headline = stringResource(R.string.store_headline_transactions),
+        subtitle = stringResource(R.string.store_subtitle_transactions),
         background = SolidColor(Color(0xFFB4D9EF)),
         displayConfig = DisplayConfig.Phone,
         frameConfig = phoneFrame,
@@ -146,7 +148,7 @@ fun PlayStoreDashboardScreenDarkPhone() {
                     horizontal = 64.dp,
                     vertical = 48.dp
                 ),
-            text = "Easy on the eyes, day and night.",
+            text = stringResource(R.string.store_headline_dark),
             color = Color.White,
             textAlign = TextAlign.Center,
             fontSize = 92.sp,
@@ -185,7 +187,7 @@ fun PlayStoreHomeScreenTablet10() {
                     horizontal = 64.dp,
                     vertical = 48.dp
                 ),
-            text = "Keep your finance under control.",
+            text = stringResource(R.string.store_headline_transactions),
             color = Color.Black,
             textAlign = TextAlign.Center,
             fontSize = 92.sp,
@@ -210,8 +212,8 @@ fun PlayStoreHomeScreenTablet10() {
 @Composable
 fun PlayStoreFeatureGraphic() {
     FeatureGraphicTemplate(
-        headline = "Keep your finance under control.",
-        subtitle = "Every account in one place.",
+        headline = stringResource(R.string.store_headline_feature),
+        subtitle = stringResource(R.string.store_subtitle_feature),
         background = SolidColor(Color(0xFFB4D9EF)),
         deviceRotation = 8f,
         deviceCropped = true,

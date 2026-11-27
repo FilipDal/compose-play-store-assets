@@ -20,15 +20,20 @@ import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.attributes.Attribute
 import org.gradle.api.logging.Logger
 import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent
+import org.gradle.process.CommandLineArgumentProvider
 import java.io.File
+import java.util.IllformedLocaleException
+import java.util.Locale
 import javax.inject.Inject
 
 /**
- * Renders every `@PlayStoreAsset` composable to `build/outputs/play-store-assets/<name>.png`.
+ * Renders every `@PlayStoreAsset` composable to `build/outputs/play-store-assets/<name>.png`, or to
+ * `build/outputs/play-store-assets/<locale>/<name>.png` for each of `playStoreAssets.locales`.
  *
  * ```kotlin
  * plugins {
@@ -61,6 +66,7 @@ public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
     override fun apply(project: Project) {
         val extension = project.extensions.create(EXTENSION_NAME, PlayStoreAssetsExtension::class.java).apply {
             failOnPlayStoreViolations.convention(true)
+            locales.convention(emptyList())
         }
         project.pluginManager.withPlugin("com.android.application") {
             val components = project.extensions.getByType(ApplicationAndroidComponentsExtension::class.java)
@@ -135,7 +141,7 @@ public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
                 .get().asFile
 
             hostTest.configureTestTask { test ->
-                configureRenderTask(project, variant, hostTest, test, outputDir, checkReport)
+                configureRenderTask(project, variant, hostTest, test, outputDir, checkReport, extension.locales)
             }
 
             renderTaskNames += testTaskName
@@ -158,6 +164,7 @@ public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
         test: Test,
         outputDir: File,
         checkReport: File,
+        locales: Provider<List<String>>,
     ) {
         test.description = "Renders @PlayStoreAsset composables of ${variant.name}. Use $GENERATE_TASK."
 
@@ -180,6 +187,8 @@ public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
         test.outputs.dir(outputDir).withPropertyName("playStoreAssets")
         test.systemProperty(CHECK_REPORT_PROPERTY, checkReport.absolutePath)
         test.outputs.file(checkReport).withPropertyName("playStoreChecks")
+        // An @Input of the task: changing the list re-runs it, an unchanged list keeps it up to date.
+        test.jvmArgumentProviders.add(LocalesArgumentProvider(locales))
         test.doFirst {
             // Start from an empty directory so renamed or removed assets do not linger.
             outputDir.deleteRecursively()
@@ -224,9 +233,44 @@ public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
         private const val RENDERER_CLASS = "io.github.filipdal.composeplaystoreassets.renderer.PlayStoreAssetsRenderer"
         private const val OUTPUT_DIR_PROPERTY = "composeplaystoreassets.outputDir"
         private const val CHECK_REPORT_PROPERTY = "composeplaystoreassets.checkReport"
+        internal const val LOCALES_PROPERTY = "composeplaystoreassets.locales"
         private const val CHECK_REPORT_PATH = "intermediates/play-store-assets"
         private const val EXTENSION_NAME = "playStoreAssets"
         private val ARTIFACT_TYPE = Attribute.of("artifactType", String::class.java)
+    }
+}
+
+/**
+ * Passes `playStoreAssets.locales` to the renderer as the system property
+ * [ComposePlayStoreAssetsPlugin.LOCALES_PROPERTY] (comma-separated tags), and fails with a clear
+ * message on a tag that is not a well-formed BCP 47 language tag or is listed twice.
+ */
+internal class LocalesArgumentProvider(
+    @get:Input val locales: Provider<List<String>>,
+) : CommandLineArgumentProvider {
+
+    override fun asArguments(): List<String> {
+        val tags = locales.get()
+        tags.forEach(::requireValidLocale)
+        tags.groupingBy { it }.eachCount().filterValues { it > 1 }.keys.firstOrNull()?.let { duplicate ->
+            throw GradleException("playStoreAssets.locales lists '$duplicate' more than once.")
+        }
+        return listOf("-D${ComposePlayStoreAssetsPlugin.LOCALES_PROPERTY}=${tags.joinToString(",")}")
+    }
+}
+
+private fun requireValidLocale(tag: String) {
+    val valid = tag.isNotBlank() && try {
+        Locale.Builder().setLanguageTag(tag)
+        true
+    } catch (e: IllformedLocaleException) {
+        false
+    }
+    if (!valid) {
+        throw GradleException(
+            "Invalid locale '$tag' in playStoreAssets.locales: use a BCP 47 language tag such as " +
+                "'en-US', 'de-DE' or 'es-419'.",
+        )
     }
 }
 

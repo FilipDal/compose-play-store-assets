@@ -56,7 +56,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: sample-play-store-assets
-          path: sample-app/build/outputs/play-store-assets/*.png
+          path: sample-app/build/outputs/play-store-assets/**/*.png
           if-no-files-found: error
 
       - name: Upload test reports

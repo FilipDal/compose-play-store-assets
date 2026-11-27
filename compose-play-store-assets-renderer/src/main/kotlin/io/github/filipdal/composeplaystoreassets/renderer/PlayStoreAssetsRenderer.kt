@@ -21,7 +21,9 @@ import org.robolectric.shadows.ShadowUiAutomation
  * The Gradle plugin runs it only from the `generatePlayStoreAssets` task, on the isolated
  * `playStoreAssets` unit-test variant. It scans the classpath for `@PlayStoreAsset` functions and
  * renders each one with Robolectric + Roborazzi to `<outputDir>/<name>.png`, where `outputDir`
- * comes from the [OUTPUT_DIR_PROPERTY] system property.
+ * comes from the [OUTPUT_DIR_PROPERTY] system property. When [LOCALES_PROPERTY] lists locales,
+ * every asset is rendered once per locale instead, to `<outputDir>/<locale>/<name>.png`, with the
+ * locale applied to the whole Robolectric environment (see [PlayStoreAssetLocales]).
  *
  * Each PNG is then prepared for Google Play (see [PlayStoreAssetChecks]): icons (512×512) keep
  * their alpha, every other image is flattened onto white and written as a 24-bit PNG. Images that
@@ -38,23 +40,45 @@ public class PlayStoreAssetsRenderer {
             ?: error("System property '$OUTPUT_DIR_PROPERTY' is not set. Run ./gradlew generatePlayStoreAssets.")
         val reportFile = System.getProperty(CHECK_REPORT_PROPERTY)?.let(::File)
             ?: error("System property '$CHECK_REPORT_PROPERTY' is not set. Run ./gradlew generatePlayStoreAssets.")
+        val locales = PlayStoreAssetLocales.parse(System.getProperty(LOCALES_PROPERTY))
         ShadowUiAutomation.setAnimationScaleCompat(0f)
 
         val classLoader = javaClass.classLoader!!
-        val violations = PlayStoreAssetScanner.scan(classLoader).mapNotNull { asset ->
-            val file = File(outputDir, "${asset.name}.png")
-            val rendered = try {
-                render(asset, classLoader, file)
-                preparePlayStorePng(asset.name, file)
-            } catch (e: Throwable) {
-                throw IllegalStateException(
-                    "Failed to render @PlayStoreAsset '${asset.name}' (${asset.location}).", e
-                )
+        val assets = PlayStoreAssetScanner.scan(classLoader)
+        val violations = if (locales.isEmpty()) {
+            renderAll(assets, classLoader, outputDir, prefix = "")
+        } else {
+            // One folder per locale, named exactly as configured (Play Console codes, e.g. en-US).
+            locales.flatMap { tag ->
+                PlayStoreAssetLocales.withLocale(tag) {
+                    renderAll(assets, classLoader, File(outputDir, tag), prefix = "$tag/")
+                }
             }
-            PlayStoreAssetChecks.violation(rendered)
         }
         reportFile.parentFile?.mkdirs()
         reportFile.writeText(violations.joinToString(separator = "") { "$it\n" })
+    }
+
+    /**
+     * Renders every asset to `<dir>/<name>.png` and returns the Play Store violations, each one
+     * starting with [prefix] and the asset name.
+     */
+    private fun renderAll(
+        assets: List<PlayStoreAssetSpec>,
+        classLoader: ClassLoader,
+        dir: File,
+        prefix: String,
+    ): List<String> = assets.mapNotNull { asset ->
+        val file = File(dir, "${asset.name}.png")
+        val rendered = try {
+            render(asset, classLoader, file)
+            preparePlayStorePng("$prefix${asset.name}", file)
+        } catch (e: Throwable) {
+            throw IllegalStateException(
+                "Failed to render @PlayStoreAsset '$prefix${asset.name}' (${asset.location}).", e
+            )
+        }
+        PlayStoreAssetChecks.violation(rendered)
     }
 
     @OptIn(ExperimentalRoborazziApi::class)
@@ -87,6 +111,12 @@ public class PlayStoreAssetsRenderer {
          * asset that breaks a Google Play rule, empty when every asset passes.
          */
         public const val CHECK_REPORT_PROPERTY: String = "composeplaystoreassets.checkReport"
+
+        /**
+         * System property with the locales to render, as comma-separated BCP 47 tags (`en-US,cs-CZ`).
+         * Not set or empty: every asset is rendered once, without a locale folder.
+         */
+        public const val LOCALES_PROPERTY: String = "composeplaystoreassets.locales"
     }
 }
 
