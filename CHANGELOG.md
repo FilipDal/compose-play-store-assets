@@ -56,6 +56,13 @@ and `compose-play-store-assets-renderer` go to Maven Central, all at the same ve
 - Build failures that list every problem at once: duplicate or invalid asset names, private
   functions, functions that are not `@Composable` or are declared in a class, parameters without
   default values, more than one `@Preview`, and no assets found.
+- Google Play checks after rendering: each image is classified by size (1024×500 feature graphic,
+  512×512 app icon, anything else a screenshot) and checked against the Play upload rules of its
+  class: screenshot sides from 320 px to 3840 px with the long side at most 2.3× the short side and
+  at most 8 MB, icon at most 1024 KB. Screenshots and feature graphics are flattened onto white and
+  written as 24-bit PNGs without alpha; icons keep their alpha. `generatePlayStoreAssets` fails
+  with one message listing every problem per asset, or warns with
+  `playStoreAssets { failOnPlayStoreViolations.set(false) }`.
 - The runtime library supports `minSdk` 23 and needs Compose UI and Foundation, not Material 3.
 - Kotlin explicit API mode and checked-in public API dumps for all published modules.
 
