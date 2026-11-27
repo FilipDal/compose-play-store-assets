@@ -156,6 +156,34 @@ name (letters, digits, `.`, `_`, `-`), an annotated function is private, not `@C
 declared in a class instead of at top level or in an `object`, has parameters without default
 values or more than one `@Preview`, or when no asset is found at all.
 
+### Feature graphic
+
+A feature graphic is an asset with the size 1024×500. `FeatureGraphicTemplate` lays it out in
+landscape: the headline (and an optional subtitle) on the left, a device on the right. Set
+`deviceRotation` (degrees) to tilt the device, and `deviceCropped = true` for a larger device that
+bleeds off the bottom edge. For a logo or other custom content on the left, use the overload with
+a `headline` slot.
+
+```kotlin
+@PlayStoreAsset(name = "feature_graphic")
+@Preview(widthDp = 1024, heightDp = 500)
+@Composable
+fun FeatureGraphicAsset() {
+    FeatureGraphicTemplate(
+        headline = stringResource(R.string.store_headline),
+        subtitle = stringResource(R.string.store_subtitle),
+        background = SolidColor(Color(0xFFB4D9EF)),
+        deviceRotation = 8f,
+        deviceCropped = true,
+        statusBar = { SystemStatusBar() },
+    ) {
+        DashboardScreen(state = MockData.dashboard)
+    }
+}
+```
+
+The image is written as a 24-bit PNG without alpha, as Google Play requires (see below).
+
 ### Locales
 
 Store listings are localized, so screenshots usually are too. List the locales in the build script,
@@ -300,6 +328,7 @@ Releasing is described in [PUBLISHING.md](PUBLISHING.md).
 - [x] `values-night` and other qualified resources read through `LocalContext` follow
   `DisplayConfig` inside `DeviceMockup`
 - [x] **Templates:** `ShowcaseTemplate` and `CroppedShowcaseTemplate` in the runtime library
+- [x] **Feature graphic** (1024×500) as a supported asset, with `FeatureGraphicTemplate`
 - [x] `generatePlayStoreAssets` task with output in `build/outputs/play-store-assets/`
 - [x] **Localization:** `playStoreAssets { locales }` renders every asset for each locale, into a
   folder per locale, for example `play-store-assets/en-US/dashboard_phone.png`
@@ -309,10 +338,6 @@ Releasing is described in [PUBLISHING.md](PUBLISHING.md).
   file-size rules; screenshots and feature graphics are written without alpha
 - [x] Gradle TestKit functional tests for the plugin; unit tests for the scanner and `DeviceMockup`
 - [x] Publishing setup with explicit API and API dumps (see [PUBLISHING.md](PUBLISHING.md))
-
-### Planned
-
-- [ ] **Feature graphic** (1024×500) as a supported asset
 
 ## Design principles
 

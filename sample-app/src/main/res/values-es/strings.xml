@@ -61,4 +61,6 @@
     <string name="store_headline_transactions">Mantén tus finanzas bajo control.</string>
     <string name="store_subtitle_transactions">Cada pago, en detalle.</string>
     <string name="store_headline_dark">Agradable a la vista, de día y de noche.</string>
+    <string name="store_headline_feature">Mantén tus finanzas bajo control.</string>
+    <string name="store_subtitle_feature">Todas tus cuentas en un solo lugar.</string>
 </resources>

@@ -26,6 +26,7 @@ import io.github.filipdal.composeplaystoreassets.PlayStoreAsset
 import io.github.filipdal.composeplaystoreassets.sample.R
 import io.github.filipdal.composeplaystoreassets.sample.SampleApp
 import io.github.filipdal.composeplaystoreassets.sample.Screen
+import io.github.filipdal.composeplaystoreassets.templates.FeatureGraphicTemplate
 import io.github.filipdal.composeplaystoreassets.templates.ShowcaseTemplate
 import io.github.filipdal.composeplaystoreassets.ui.components.DeviceMockup
 import io.github.filipdal.composeplaystoreassets.ui.components.SystemNavigationBar
@@ -203,5 +204,23 @@ fun PlayStoreHomeScreenTablet10() {
         ) {
             SampleApp(Screen.Dashboard)
         }
+    }
+}
+
+@PlayStoreAsset(name = "feature_graphic")
+@Preview(widthDp = 1024, heightDp = 500)
+@Composable
+fun PlayStoreFeatureGraphic() {
+    FeatureGraphicTemplate(
+        headline = stringResource(R.string.store_headline_feature),
+        subtitle = stringResource(R.string.store_subtitle_feature),
+        background = SolidColor(Color(0xFFB4D9EF)),
+        deviceRotation = 8f,
+        deviceCropped = true,
+        displayConfig = DisplayConfig.Phone,
+        frameConfig = phoneFrame,
+        statusBar = { SystemStatusBar() },
+    ) {
+        SampleApp(Screen.Dashboard)
     }
 }

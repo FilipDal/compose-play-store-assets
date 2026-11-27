@@ -39,7 +39,8 @@ import io.github.filipdal.composeplaystoreassets.ui.model.DisplayConfig
 import io.github.filipdal.composeplaystoreassets.ui.model.FrameConfig
 
 /**
- * Default values used by [ShowcaseTemplate] and [CroppedShowcaseTemplate].
+ * Default values used by [ShowcaseTemplate], [CroppedShowcaseTemplate] and
+ * [FeatureGraphicTemplate].
  *
  * Start from these to change one property and keep the rest, for example a white headline on a
  * dark background: `ShowcaseTemplateDefaults.HeadlineStyle.copy(color = Color.White)`.
@@ -153,7 +154,7 @@ public fun ShowcaseTemplate(
         statusBar = statusBar,
         navigationBar = navigationBar,
         headline = { canvasSize ->
-            HeadlineTexts(headline, subtitle, headlineStyle, subtitleStyle, canvasSize)
+            ShowcaseHeadlineTexts(headline, subtitle, headlineStyle, subtitleStyle, canvasSize)
         },
         screenContent = screenContent,
     )
@@ -274,7 +275,7 @@ public fun CroppedShowcaseTemplate(
         statusBar = statusBar,
         navigationBar = navigationBar,
         headline = { canvasSize ->
-            HeadlineTexts(headline, subtitle, headlineStyle, subtitleStyle, canvasSize)
+            ShowcaseHeadlineTexts(headline, subtitle, headlineStyle, subtitleStyle, canvasSize)
         },
         screenContent = screenContent,
     )
@@ -400,30 +401,54 @@ private fun ShowcaseLayout(
     }
 }
 
-/** [headline] and the optional [subtitle], with font sizes relative to [canvasSize] by default. */
+/** [HeadlineTexts] with the font sizes of the showcase templates, relative to [canvasSize]. */
 @Composable
-private fun HeadlineTexts(
+private fun ShowcaseHeadlineTexts(
     headline: String,
     subtitle: String?,
     headlineStyle: TextStyle,
     subtitleStyle: TextStyle,
     canvasSize: Dp,
 ) {
+    HeadlineTexts(
+        headline = headline,
+        subtitle = subtitle,
+        headlineStyle = headlineStyle,
+        subtitleStyle = subtitleStyle,
+        headlineFontSize = canvasSize * HeadlineSizeRatio,
+        subtitleFontSize = canvasSize * SubtitleSizeRatio,
+        subtitleGap = canvasSize * SubtitleGapRatio,
+    )
+}
+
+/**
+ * [headline] and the optional [subtitle] below it, [subtitleGap] apart, each the full available
+ * width. [headlineFontSize] and [subtitleFontSize] are the default font sizes (in canvas dp) that a
+ * font size in [headlineStyle] or [subtitleStyle] overrides.
+ */
+@Composable
+internal fun HeadlineTexts(
+    headline: String,
+    subtitle: String?,
+    headlineStyle: TextStyle,
+    subtitleStyle: TextStyle,
+    headlineFontSize: Dp,
+    subtitleFontSize: Dp,
+    subtitleGap: Dp,
+) {
     val density = LocalDensity.current
     Column(modifier = Modifier.fillMaxWidth()) {
         BasicText(
             text = headline,
             modifier = Modifier.fillMaxWidth(),
-            style = TextStyle(fontSize = with(density) { (canvasSize * HeadlineSizeRatio).toSp() })
-                .merge(headlineStyle),
+            style = TextStyle(fontSize = with(density) { headlineFontSize.toSp() }).merge(headlineStyle),
         )
         if (subtitle != null) {
-            Spacer(modifier = Modifier.height(canvasSize * SubtitleGapRatio))
+            Spacer(modifier = Modifier.height(subtitleGap))
             BasicText(
                 text = subtitle,
                 modifier = Modifier.fillMaxWidth(),
-                style = TextStyle(fontSize = with(density) { (canvasSize * SubtitleSizeRatio).toSp() })
-                    .merge(subtitleStyle),
+                style = TextStyle(fontSize = with(density) { subtitleFontSize.toSp() }).merge(subtitleStyle),
             )
         }
     }

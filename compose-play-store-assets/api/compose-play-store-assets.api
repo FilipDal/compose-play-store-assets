@@ -2,6 +2,11 @@ public abstract interface annotation class io/github/filipdal/composeplaystoreas
 	public abstract fun name ()Ljava/lang/String;
 }
 
+public final class io/github/filipdal/composeplaystoreassets/templates/FeatureGraphicTemplateKt {
+	public static final fun FeatureGraphicTemplate (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/graphics/Brush;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;FZLio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;Lio/github/filipdal/composeplaystoreassets/ui/model/FrameConfig;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun FeatureGraphicTemplate (Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Brush;FZLio/github/filipdal/composeplaystoreassets/ui/model/DisplayConfig;Lio/github/filipdal/composeplaystoreassets/ui/model/FrameConfig;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class io/github/filipdal/composeplaystoreassets/templates/ShowcaseTemplateDefaults {
 	public static final field $stable I
 	public static final field INSTANCE Lio/github/filipdal/composeplaystoreassets/templates/ShowcaseTemplateDefaults;

@@ -62,4 +62,6 @@
     <string name="store_headline_transactions">Keep your finance under control.</string>
     <string name="store_subtitle_transactions">Every payment, in detail.</string>
     <string name="store_headline_dark">Easy on the eyes, day and night.</string>
+    <string name="store_headline_feature">Keep your finance under control.</string>
+    <string name="store_subtitle_feature">Every account in one place.</string>
 </resources>

@@ -61,4 +61,6 @@
     <string name="store_headline_transactions">Mějte své finance pod kontrolou.</string>
     <string name="store_subtitle_transactions">Každá platba do detailu.</string>
     <string name="store_headline_dark">Šetrné k očím, ve dne i v noci.</string>
+    <string name="store_headline_feature">Mějte své finance pod kontrolou.</string>
+    <string name="store_subtitle_feature">Všechny účty na jednom místě.</string>
 </resources>
