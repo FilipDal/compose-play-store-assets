@@ -26,6 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
+      actions: read
       contents: write
     steps:
       - uses: actions/checkout@v7
@@ -47,9 +48,15 @@ jobs:
         with:
           cache-read-only: true
 
-      - name: Build, check APIs and render sample
+      - name: Wait for CI on the release commit
         if: inputs.phase == 'stage-central'
-        run: ./gradlew build :compose-play-store-assets-gradle-plugin:check :sample-app:generatePlayStoreAssets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id="$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --event push \
+            --json databaseId --jq 'first | .databaseId // empty')"
+          test -n "$run_id"
+          gh run watch "$run_id" --exit-status --interval 20
 
       - name: Validate Plugin Portal publication
         if: inputs.phase == 'stage-central'
