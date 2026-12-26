@@ -73,7 +73,36 @@ jobs:
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_IN_MEMORY_KEY_ID }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
-        run: ./gradlew publishToMavenCentral
+        run: |
+          set -o pipefail
+          : "${ORG_GRADLE_PROJECT_signingInMemoryKey:?SIGNING_IN_MEMORY_KEY is missing}"
+          : "${ORG_GRADLE_PROJECT_signingInMemoryKeyPassword:?SIGNING_IN_MEMORY_KEY_PASSWORD is missing}"
+
+          export GNUPGHOME
+          GNUPGHOME="$(mktemp -d)"
+          trap 'gpgconf --kill gpg-agent; rm -rf -- "$GNUPGHOME"' EXIT
+
+          key="${ORG_GRADLE_PROJECT_signingInMemoryKey//$'\r'/}"
+          if [[ "$key" != *'-----BEGIN PGP PRIVATE KEY BLOCK-----'* ||
+                "$key" != *'-----END PGP PRIVATE KEY BLOCK-----'* ]]; then
+            echo "::error::SIGNING_IN_MEMORY_KEY must contain a complete armored private key block."
+            exit 1
+          fi
+          if ! printf '%s\n' "$key" | gpg --batch --import >/dev/null 2>&1; then
+            echo "::error::GnuPG could not import SIGNING_IN_MEMORY_KEY. Check that the entire multiline armored block was saved."
+            exit 1
+          fi
+          unset key
+          if ! normalized_key="$(
+            printf '%s\n' "$ORG_GRADLE_PROJECT_signingInMemoryKeyPassword" |
+              gpg --batch --pinentry-mode loopback --passphrase-fd 0 --armor --export-secret-keys 2>/dev/null
+          )" || [[ "$normalized_key" != '-----BEGIN PGP PRIVATE KEY BLOCK-----'* ]]; then
+            echo "::error::GnuPG imported the key but could not unlock it. Check SIGNING_IN_MEMORY_KEY_PASSWORD."
+            exit 1
+          fi
+          export ORG_GRADLE_PROJECT_signingInMemoryKey="$normalized_key"
+          unset normalized_key
+          ./gradlew --no-daemon publishToMavenCentral
 
       - name: Verify the AARs are publicly available
         if: inputs.phase != 'stage-central'
