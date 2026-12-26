@@ -66,6 +66,7 @@ public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
     override fun apply(project: Project) {
         val extension = project.extensions.create(EXTENSION_NAME, PlayStoreAssetsExtension::class.java).apply {
             failOnPlayStoreViolations.convention(true)
+            includeInMain.convention(true)
             locales.convention(emptyList())
         }
         project.pluginManager.withPlugin("com.android.application") {
@@ -103,7 +104,17 @@ public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
             task.doLast { reportRenderedVariants(it.logger, renderedVariants, failOnViolations) }
         }
 
-        project.dependencies.add("implementation", RUNTIME_COORDINATES)
+        components.finalizeDsl {
+            extension.includeInMain.finalizeValue()
+            val configuration = if (extension.includeInMain.get()) "implementation" else "${BUILD_TYPE}Implementation"
+            project.dependencies.add(configuration, RUNTIME_COORDINATES)
+            // Roborazzi calls ComponentActivity.setContent. Its view-tree owners need Android
+            // resources (including navigationevent.R) merged into the tested variant.
+            project.dependencies.add("${BUILD_TYPE}Implementation", BuildConstants.ACTIVITY_COMPOSE)
+            // initWith(debug) does not inherit debugImplementation. Studio needs
+            // ComposeViewAdapter from ui-tooling, aligned by the runtime's Compose BOM.
+            project.dependencies.add("${BUILD_TYPE}Implementation", "androidx.compose.ui:ui-tooling")
+        }
         project.configurations.matching { it.name == RENDERER_CONFIGURATION }.configureEach { configuration ->
             configuration.dependencies.add(project.dependencies.create(RENDERER_COORDINATES))
         }
@@ -120,8 +131,21 @@ public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
         // afterEvaluate; the variant API has no public hook after that, and Gradle runs earlier
         // `test` configure actions before AGP's. This afterEvaluate is registered after AGP's, so
         // it runs after that wiring and removes only this plugin's own render tasks, by exact
-        // name, so `test` and `check` never render. Guarded by a TestKit regression test (T-006).
+        // name, so `test` and `check` never render.
         val renderTaskNames = mutableSetOf<String>()
+        val renderVariants = mutableSetOf<String>()
+        project.pluginManager.withPlugin("io.github.takahirom.roborazzi") {
+            // Roborazzi registers an aggregate for each operation across all unit-test variants.
+            // Preserve its regular variants while excluding only our synthetic build type.
+            project.afterEvaluate {
+                val aggregates = setOf("recordRoborazzi", "verifyRoborazzi", "compareRoborazzi", "verifyAndRecordRoborazzi")
+                project.tasks.named { it in aggregates }.configureEach { aggregate ->
+                    aggregate.setDependsOn(aggregate.dependsOn.filterNot { dep ->
+                        renderVariants.any { dep.isTask(aggregate.name + it) }
+                    })
+                }
+            }
+        }
         project.afterEvaluate {
             project.tasks.named { it == "test" }.configureEach { lifecycle ->
                 lifecycle.setDependsOn(lifecycle.dependsOn.filterNot { dep -> renderTaskNames.any { dep.isTask(it) } })
@@ -145,6 +169,7 @@ public abstract class ComposePlayStoreAssetsPlugin @Inject constructor(
             }
 
             renderTaskNames += testTaskName
+            renderVariants += variant.name.replaceFirstChar(Char::uppercaseChar)
 
             // The consumer's `src/test` sources are part of this unit-test component too, but the
             // render task never runs them. Skip compiling them, so they cannot break rendering

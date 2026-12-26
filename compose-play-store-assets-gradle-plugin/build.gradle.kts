@@ -42,6 +42,9 @@ abstract class GenerateBuildConstants : DefaultTask() {
     @get:Input
     abstract val libraryVersion: Property<String>
 
+    @get:Input
+    abstract val activityCompose: Property<String>
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -57,6 +60,7 @@ abstract class GenerateBuildConstants : DefaultTask() {
             |internal object BuildConstants {
             |    const val GROUP = "${libraryGroup.get()}"
             |    const val VERSION = "${libraryVersion.get()}"
+              |    const val ACTIVITY_COMPOSE = "${activityCompose.get()}"
             |}
             |""".trimMargin(),
         )
@@ -66,6 +70,7 @@ abstract class GenerateBuildConstants : DefaultTask() {
 val generateBuildConstants = tasks.register<GenerateBuildConstants>("generateBuildConstants") {
     libraryGroup.set(rootGroup)
     libraryVersion.set(rootVersion)
+    activityCompose.set(libs.androidx.activity.compose.map { it.toString() })
     outputDir.set(layout.buildDirectory.dir("generated/sources/buildConstants/kotlin"))
 }
 
@@ -77,7 +82,6 @@ kotlin {
 
 dependencies {
     compileOnly(libs.android.gradle.plugin.api)
-    compileOnly(libs.kotlin.gradle.plugin)
 }
 
 // Gradle Plugin Portal (com.gradle.plugin-publish adds the sources and javadoc jars). Credentials:

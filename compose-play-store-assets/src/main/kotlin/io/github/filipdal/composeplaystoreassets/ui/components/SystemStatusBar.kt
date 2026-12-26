@@ -30,11 +30,9 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.filipdal.composeplaystoreassets.ui.model.DisplayConfig
-import io.github.filipdal.composeplaystoreassets.ui.model.FrameConfig
 
 /**
  * A generic phone status bar: a clock on the start side, and wifi, signal and battery icons on
@@ -254,36 +252,3 @@ private const val HorizontalPaddingRatio = 0.6f
 private const val TextSizeRatio = 0.56f
 private const val IconSizeRatio = 0.5f
 private const val IconSpacingRatio = 0.25f
-
-@Preview(widthDp = 760, heightDp = 800)
-@Composable
-private fun SystemStatusBarPreview() {
-    val frame = FrameConfig(
-        frameColor = Color.Black,
-        frameThickness = 12.dp,
-        frameCornerRadius = 36.dp,
-        shadowSize = 0.dp,
-        shadowColor = Color.Transparent,
-    )
-    Row(
-        modifier = Modifier
-            .background(Color.LightGray)
-            .padding(20.dp),
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        for (isDarkMode in listOf(false, true)) {
-            DeviceMockup(
-                modifier = Modifier.width(350.dp),
-                displayConfig = DisplayConfig.Phone.copy(isDarkMode = isDarkMode, statusBarHeight = 32.dp),
-                frameConfig = frame,
-                statusBar = { SystemStatusBar(isCharging = isDarkMode) },
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(if (isSystemInDarkTheme()) Color(0xFF121212) else Color.White),
-                )
-            }
-        }
-    }
-}

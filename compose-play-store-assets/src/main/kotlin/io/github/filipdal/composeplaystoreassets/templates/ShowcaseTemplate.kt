@@ -24,7 +24,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.TextUnit
@@ -464,61 +463,3 @@ private const val DeviceGapRatio = 0.05f
 
 // Share of the device height that stays visible in the cropped template.
 private const val CroppedVisibleFraction = 0.8f
-
-@Composable
-private fun PreviewScreen() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.White),
-    ) {
-        BasicText(
-            text = "Your app screen",
-            modifier = Modifier.align(Alignment.Center),
-        )
-    }
-}
-
-@Preview(widthDp = 1080, heightDp = 1920)
-@Composable
-private fun ShowcaseTemplatePreview() {
-    ShowcaseTemplate(
-        headline = "Keep your finances under control",
-        subtitle = "Every account and payment in one place",
-        statusBar = { SystemStatusBar() },
-        navigationBar = { SystemNavigationBar() },
-    ) {
-        PreviewScreen()
-    }
-}
-
-@Preview(widthDp = 1080, heightDp = 1920)
-@Composable
-private fun ShowcaseTemplateSlotPreview() {
-    ShowcaseTemplate(
-        headline = {
-            BasicText(
-                text = "Custom headline slot",
-                style = TextStyle(color = Color.White, fontSize = with(LocalDensity.current) { 96.dp.toSp() }),
-            )
-        },
-        background = Brush.verticalGradient(listOf(Color(0xFF1A237E), Color(0xFF3949AB))),
-        displayConfig = DisplayConfig.Phone.copy(isDarkMode = true),
-        frameConfig = ShowcaseTemplateDefaults.PhoneFrame.copy(frameColor = Color.DarkGray),
-        statusBar = { SystemStatusBar() },
-    ) {
-        PreviewScreen()
-    }
-}
-
-@Preview(widthDp = 1080, heightDp = 1920)
-@Composable
-private fun CroppedShowcaseTemplatePreview() {
-    CroppedShowcaseTemplate(
-        headline = "Never miss a payment",
-        subtitle = "Reminders before every bill is due",
-        statusBar = { SystemStatusBar() },
-    ) {
-        PreviewScreen()
-    }
-}

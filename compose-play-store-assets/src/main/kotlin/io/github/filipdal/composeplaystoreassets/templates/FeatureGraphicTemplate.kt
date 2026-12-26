@@ -11,17 +11,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -296,50 +292,3 @@ private const val FeatureDeviceAreaRatio = 0.4f
 
 // Share of the device height that stays visible when the device is cropped.
 private const val FeatureCroppedVisibleFraction = 0.6f
-
-@Composable
-private fun FeatureGraphicPreviewScreen() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.White),
-    ) {
-        BasicText(
-            text = "Your app screen",
-            modifier = Modifier.align(Alignment.Center),
-        )
-    }
-}
-
-@Preview(widthDp = 1024, heightDp = 500)
-@Composable
-private fun FeatureGraphicTemplatePreview() {
-    FeatureGraphicTemplate(
-        headline = "Keep your finances under control",
-        subtitle = "Every account and payment in one place",
-        statusBar = { SystemStatusBar() },
-        navigationBar = { SystemNavigationBar() },
-    ) {
-        FeatureGraphicPreviewScreen()
-    }
-}
-
-@Preview(widthDp = 1024, heightDp = 500)
-@Composable
-private fun CroppedTiltedFeatureGraphicTemplatePreview() {
-    FeatureGraphicTemplate(
-        headline = {
-            BasicText(
-                text = "Custom headline slot",
-                style = TextStyle(color = Color.White, fontSize = with(LocalDensity.current) { 64.dp.toSp() }),
-            )
-        },
-        background = Brush.linearGradient(listOf(Color(0xFF1A237E), Color(0xFF3949AB))),
-        deviceRotation = 10f,
-        deviceCropped = true,
-        displayConfig = DisplayConfig.Phone.copy(isDarkMode = true),
-        statusBar = { SystemStatusBar() },
-    ) {
-        FeatureGraphicPreviewScreen()
-    }
-}

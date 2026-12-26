@@ -44,10 +44,13 @@ work without a key.
 `check` (`apiCheck` and `functionalTest`) and `:sample-app:generatePlayStoreAssets`, whose PNGs it
 uploads as the `sample-play-store-assets` artifact.
 
-`.github/workflows/release.yml` runs when a `v*` tag is pushed. It fails early unless the tag is
-`v` + `VERSION_NAME` (e.g. `v0.1.0` for `VERSION_NAME=0.1.0`) and every required secret is set, then
-runs `publishAndReleaseToMavenCentral` and `publishPlugins` and creates a GitHub release with
-generated notes. So: set `VERSION_NAME`, merge to `main`, then `git tag v0.1.0 && git push origin v0.1.0`.
+Run the Release workflow manually from `main` for each phase. Keep `main` on the same release commit throughout.
+
+1. Run `stage-central` to validate the plugin publication and stage signed AARs.
+2. Review and publish the validated deployment in Central Portal.
+3. Run `submit-plugin` once both AARs are publicly available.
+4. After the Portal approves the plugin and a consumer resolves it from public repositories, run
+   `github-release` to create the tag and release notes.
 
 Repository secrets (Settings > Secrets and variables > Actions), passed to the variables above:
 
@@ -83,7 +86,13 @@ explicitly:
 ./gradlew publishToMavenLocal :compose-play-store-assets-gradle-plugin:publishToMavenLocal
 ```
 
-To make the sample (or any app) use those artifacts instead of the local projects:
+For an external app, add `mavenLocal()` to both repository blocks in its settings and apply
+the versioned plugin as in step 3. Restrict local plugin resolution to the marker group
+`io.github.filipdal.composePlayStoreAssets` and implementation group
+`io.github.filipdal.composeplaystoreassets`. Only the latter is needed for dependencies.
+Run `./gradlew :app:generatePlayStoreAssets` in the consumer.
+
+To make the included sample use those artifacts instead of the local projects:
 
 1. In `settings.gradle.kts`, remove `includeBuild("compose-play-store-assets-gradle-plugin")` and add
    `mavenLocal()` first to both `pluginManagement.repositories` and
@@ -91,6 +100,6 @@ To make the sample (or any app) use those artifacts instead of the local project
 2. In the root `build.gradle.kts`, remove the `subprojects { configurations.all { ... } }` block that
    substitutes the library coordinates with local projects.
 3. In `sample-app/build.gradle.kts`, give the plugin a version:
-   `id("io.github.filipdal.composePlayStoreAssets") version "0.0.1"` (the `VERSION_NAME` you published).
+   `id("io.github.filipdal.composePlayStoreAssets") version "0.1.0"` (the `VERSION_NAME` you published).
 4. Run `./gradlew :sample-app:generatePlayStoreAssets`. The plugin adds the runtime library and the
    renderer from mavenLocal at its own version.

@@ -3,13 +3,8 @@ package io.github.filipdal.composeplaystoreassets.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -21,11 +16,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.filipdal.composeplaystoreassets.ui.model.DisplayConfig
-import io.github.filipdal.composeplaystoreassets.ui.model.FrameConfig
 import kotlin.math.min
 import kotlin.math.sqrt
 
@@ -171,43 +164,3 @@ private const val ButtonGlyphRatio = 0.36f
 private const val ButtonStrokeRatio = 0.045f
 private const val ButtonSpacingRatio = 2.2f
 private const val RecentsSizeRatio = 0.85f
-
-@Preview(widthDp = 980, heightDp = 520)
-@Composable
-private fun SystemNavigationBarPreview() {
-    val frame = FrameConfig(
-        frameColor = Color.Black,
-        frameThickness = 12.dp,
-        frameCornerRadius = 36.dp,
-        shadowSize = 0.dp,
-        shadowColor = Color.Transparent,
-    )
-    Row(
-        modifier = Modifier
-            .background(Color.LightGray)
-            .padding(20.dp),
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        for (style in SystemNavigationBarStyle.entries) {
-            for (isDarkMode in listOf(false, true)) {
-                val navigationBarHeight = if (style == SystemNavigationBarStyle.ThreeButton) 48.dp else 24.dp
-                DeviceMockup(
-                    modifier = Modifier.width(220.dp),
-                    displayConfig = DisplayConfig.Phone.copy(
-                        isDarkMode = isDarkMode,
-                        navigationBarHeight = navigationBarHeight,
-                    ),
-                    frameConfig = frame,
-                    statusBar = { SystemStatusBar() },
-                    navigationBar = { SystemNavigationBar(style = style) },
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(if (isSystemInDarkTheme()) Color(0xFF121212) else Color.White),
-                    )
-                }
-            }
-        }
-    }
-}

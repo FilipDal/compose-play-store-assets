@@ -30,9 +30,11 @@ class ClasspathIsolationFunctionalTest {
     fun resolveClasspaths() {
         val project = TestProjects.consumer("classpath-isolation").apply {
             MODULES.forEach { module ->
-                writeAssets(module, "com.example.$module", "${module}_asset")
+                val sourceSet = if (module == "lib") "playStoreAssets" else "main"
+                writeAssets(module, "com.example.$module", "${module}_asset", sourceSet = sourceSet)
                 writeConsumerTest(module, "com.example.$module")
             }
+            File(this, "lib/build.gradle.kts").appendText("\nplayStoreAssets { includeInMain.set(false) }\n")
             File(this, "app/build.gradle.kts").appendText(
                 """
                 |
@@ -76,21 +78,44 @@ class ClasspathIsolationFunctionalTest {
     }
 
     @Test
+    fun `asset variant supplies preview tooling without relying on debug dependencies`() {
+        val tooling = "androidx.compose.ui:ui-tooling:"
+        forEachClasspath(listOf(ASSET_RUNTIME)) { module, configuration, modules ->
+            assertTrue(modules.any { it.startsWith(tooling) }, "Missing ComposeViewAdapter in :$module:$configuration")
+        }
+        forEachClasspath(listOf("releaseRuntimeClasspath")) { module, configuration, modules ->
+            assertTrue(modules.none { it.startsWith(tooling) }, "Unexpected tooling in :$module:$configuration")
+        }
+    }
+
+    @Test
     fun `playStoreAssets unit-test classpath contains the renderer`() {
         forEachClasspath(listOf(RENDER_CONFIGURATION)) { module, configuration, modules ->
             assertTrue(
                 modules.any { it.startsWith(RENDERER_PREFIX) },
                 "No renderer in :$module:$configuration:\n${modules.joinToString("\n")}",
             )
+            assertTrue(
+                modules.any { it.startsWith("androidx.activity:activity-compose:") },
+                "Roborazzi needs ComponentActivity.setContent in :$module:$configuration",
+            )
         }
     }
 
     @Test
-    fun `consumer's runtime classpaths contain only the runtime library`() {
-        forEachClasspath(RUNTIME_CONFIGURATIONS) { module, configuration, modules ->
+    fun `runtime is available in main by default and isolated when requested`() {
+        forEachClasspath(CONSUMER_CONFIGURATIONS) { module, configuration, modules ->
             val libraryModules = modules.filter { it.startsWith("${TestProjects.libraryGroup}:") }
                 .map { it.substringBeforeLast(':') }
-            assertEquals(listOf(RUNTIME_LIBRARY), libraryModules, "Library modules in :$module:$configuration")
+            val expected = if (module == "lib" || configuration == "debugAndroidTestRuntimeClasspath") {
+                emptyList()
+            } else {
+                listOf(RUNTIME_LIBRARY)
+            }
+            assertEquals(expected, libraryModules, "Library modules in :$module:$configuration")
+        }
+        forEachClasspath(listOf("playStoreAssetsCompileClasspath")) { module, configuration, modules ->
+            assertTrue(modules.any { it.startsWith("$RUNTIME_LIBRARY:") }, "Missing runtime in :$module:$configuration")
         }
     }
 
@@ -196,6 +221,11 @@ class ClasspathIsolationFunctionalTest {
         |allprojects {
         |    if (this == rootProject) return@allprojects
         |    tasks.register<ResolveClasspaths>("$RESOLVE_TASK") {
+        |        // Composite builds can inherit tooling from the runtime's debug variant.
+        |        // Published AARs cannot, so the plugin must supply it directly.
+        |        check(project.configurations.getByName("playStoreAssetsImplementation").dependencies.any {
+        |            it.group == "androidx.compose.ui" && it.name == "ui-tooling"
+        |        }) { "Missing direct preview tooling dependency" }
         |        listOf(${CONFIGURATIONS.joinToString { "\"$it\"" }}).forEach { name ->
         |            rootComponents.put(name, project.configurations.named(name).flatMap { it.incoming.resolutionResult.rootComponent })
         |        }
@@ -214,7 +244,8 @@ class ClasspathIsolationFunctionalTest {
         val UNIT_TEST_CONFIGURATIONS = listOf(CONSUMER_TEST_CONFIGURATION, "releaseUnitTestRuntimeClasspath")
         val CONSUMER_CONFIGURATIONS = RUNTIME_CONFIGURATIONS + UNIT_TEST_CONFIGURATIONS + "debugAndroidTestRuntimeClasspath"
         const val RENDER_CONFIGURATION = "playStoreAssetsUnitTestRuntimeClasspath"
-        val CONFIGURATIONS = CONSUMER_CONFIGURATIONS + RENDER_CONFIGURATION
+        const val ASSET_RUNTIME = "playStoreAssetsRuntimeClasspath"
+        val CONFIGURATIONS = CONSUMER_CONFIGURATIONS + RENDER_CONFIGURATION + "playStoreAssetsCompileClasspath" + ASSET_RUNTIME
 
         val RUNTIME_LIBRARY = "${TestProjects.libraryGroup}:compose-play-store-assets"
         val RENDERER_PREFIX = "${TestProjects.libraryGroup}:compose-play-store-assets-renderer:"

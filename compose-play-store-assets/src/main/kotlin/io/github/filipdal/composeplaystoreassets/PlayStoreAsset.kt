@@ -6,7 +6,7 @@ package io.github.filipdal.composeplaystoreassets
  * `./gradlew generatePlayStoreAssets` finds every annotated function on the classpath and renders
  * it to `build/outputs/play-store-assets/<name>.png`. There is no code generation.
  *
- * The image size comes from the function's [@Preview][androidx.compose.ui.tooling.preview.Preview]
+ * The image size comes from the function's Compose `@Preview`
  * [widthDp][androidx.compose.ui.tooling.preview.Preview.widthDp] /
  * [heightDp][androidx.compose.ui.tooling.preview.Preview.heightDp] (1 dp = 1 px). Without a
  * `@Preview`, the image is 1080x1920.

@@ -109,7 +109,7 @@ object TestProjects {
     }
 
     /** Writes a Kotlin file with one `@PlayStoreAsset` composable per entry of [assetNames]. */
-    fun File.writeAssets(module: String, packageName: String, vararg assetNames: String) {
+    fun File.writeAssets(module: String, packageName: String, vararg assetNames: String, sourceSet: String = "main") {
         val functions = assetNames.mapIndexed { index, assetName ->
             """
             @PlayStoreAsset(name = "$assetName")
@@ -122,7 +122,7 @@ object TestProjects {
             """.trimIndent()
         }
         write(
-            "$module/src/main/kotlin/${packageName.replace('.', '/')}/Assets.kt",
+            "$module/src/$sourceSet/kotlin/${packageName.replace('.', '/')}/Assets.kt",
             """
             |package $packageName
             |
@@ -182,7 +182,7 @@ object TestProjects {
             namespace = "$namespace"
             compileSdk = 36
             defaultConfig {
-                minSdk = 24
+                minSdk = 23
             }
             $extraAndroid
         }

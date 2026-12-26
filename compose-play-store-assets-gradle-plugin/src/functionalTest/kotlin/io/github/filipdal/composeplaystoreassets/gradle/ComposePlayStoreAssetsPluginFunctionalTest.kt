@@ -51,6 +51,52 @@ class ComposePlayStoreAssetsPluginFunctionalTest {
     }
 
     @Test
+    fun `Roborazzi aggregates only include consumer tests`() {
+        val consumer = TestProjects.consumer("roborazzi", withLibrary = false)
+        val script = File(consumer, "app/build.gradle.kts")
+        val plugin = """id("io.github.filipdal.composePlayStoreAssets")"""
+        val roborazzi = """id("io.github.takahirom.roborazzi") version "1.82.0""""
+        script.writeText(script.readText().replace(plugin, "$roborazzi\n    $plugin"))
+        val aggregates = listOf("recordRoborazzi", "verifyRoborazzi", "compareRoborazzi", "verifyAndRecordRoborazzi")
+        val graph = TestProjects.build(consumer, *aggregates.map { ":app:$it" }.toTypedArray(), "--dry-run").output
+        aggregates.forEach { assertTrue(graph.contains(":app:${it}Debug "), graph) }
+        assertTrue(graph.contains(":app:testDebugUnitTest "), graph)
+        assertTrue(!graph.contains(":app:testPlayStoreAssetsUnitTest "), graph)
+    }
+
+    @Test
+    fun `isolated assets render per flavor and locale without compiling into debug`() {
+        val consumer = TestProjects.consumer("isolated-flavors", withLibrary = false).apply {
+            writeAssets("app", "com.example.app", APP_ASSET, sourceSet = "playStoreAssets")
+            File(this, "app/build.gradle.kts").appendText(
+                """
+                |
+                |android {
+                |    flavorDimensions += "edition"
+                |    productFlavors {
+                |        create("free") { dimension = "edition" }
+                |        create("paid") { dimension = "edition" }
+                |    }
+                |}
+                |playStoreAssets {
+                |    includeInMain.set(false)
+                |    locales.set(listOf("en-US", "cs-CZ", "ar-EG"))
+                |}
+                |""".trimMargin(),
+            )
+        }
+        TestProjects.build(consumer, ":app:compileFreeDebugKotlin", ":app:generatePlayStoreAssets")
+        val output = File(consumer, "app/build/outputs/play-store-assets")
+        val expected = listOf("free", "paid").flatMap { flavor ->
+            listOf("en-US", "cs-CZ", "ar-EG").map { locale -> "$flavor/$locale/$APP_ASSET.png" }
+        }
+        assertEquals(
+            expected.toSet(),
+            output.walk().filter { it.isFile }.map { it.relativeTo(output).invariantSeparatorsPath }.toSet(),
+        )
+    }
+
+    @Test
     fun `generatePlayStoreAssets does not run the consumer's tests`() {
         val result = TestProjects.build(project, "generatePlayStoreAssets")
 

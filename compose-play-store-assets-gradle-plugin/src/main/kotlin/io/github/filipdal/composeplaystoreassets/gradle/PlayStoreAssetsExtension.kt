@@ -17,6 +17,13 @@ import org.gradle.api.provider.Property
 public abstract class PlayStoreAssetsExtension {
 
     /**
+     * Add the runtime to main sources (default). Set to false for assets in
+     * `src/playStoreAssets/kotlin` to keep the runtime and its Compose dependencies
+     * off the app's normal build and test classpaths.
+     */
+    public abstract val includeInMain: Property<Boolean>
+
+    /**
      * Whether `generatePlayStoreAssets` fails when a rendered image breaks a Google Play upload rule
      * (size, aspect ratio, alpha channel or file size). `true` by default; `false` reports the
      * problems as warnings and keeps the images.

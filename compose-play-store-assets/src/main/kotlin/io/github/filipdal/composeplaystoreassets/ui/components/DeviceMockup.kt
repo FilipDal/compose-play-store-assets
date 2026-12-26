@@ -8,7 +8,6 @@ import android.content.res.Resources
 import android.graphics.BlurMaskFilter
 import android.view.LayoutInflater
 import android.view.WindowInsets
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -44,7 +42,6 @@ import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -459,34 +456,3 @@ internal fun Modifier.fakeShadow(
  */
 internal fun shadowRect(size: Size, offset: Offset): Rect =
     Rect(offset = offset, size = size)
-
-@Preview
-@Composable
-private fun DeviceMockupPreview() {
-    DeviceMockup(
-        modifier = Modifier
-            .background(Color.DarkGray)
-            .padding(40.dp),
-        frameConfig = FrameConfig(
-            frameColor = Color.Black,
-            frameThickness = 20.dp,
-            frameCornerRadius = 48.dp,
-            shadowSize = 16.dp,
-            shadowOffset = DpOffset(4.dp, 4.dp),
-            shadowColor = Color.White
-        )
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.White)
-                .align(Alignment.Center)
-        ) {
-            BasicText(
-                modifier = Modifier.align(Alignment.Center),
-                text = "Device mockup",
-                color = { Color.Black }
-            )
-        }
-    }
-}

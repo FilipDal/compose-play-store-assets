@@ -1,5 +1,6 @@
 # Gradle files
 .gradle/
+.kotlin/
 build/
 
 # Local configuration file (sdk path, etc)
@@ -32,7 +33,9 @@ google-services.json
 # Android Profiling
 *.hprof
 
-# Ticket factory (ticket data and engineer worktrees stay local)
+# Local development tools and notes
 .factory/
-.claude/worktrees/
-.claude/settings.local.json
+.claude/
+/tools/board/
+/docs/superpowers/
+/sample-app/generated/
