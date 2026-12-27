@@ -39,9 +39,8 @@ androidComponents {
     }
 }
 
-// Render every Play Store asset in English and Czech, to play-store-assets/en-US/ and cs-CZ/.
 playStoreAssets {
-    locales.set(listOf("en-US", "cs-CZ"))
+    locales.set(listOf("en-US", "cs-CZ", "es-ES"))
 }
 
 dependencies {

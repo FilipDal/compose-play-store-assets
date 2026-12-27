@@ -57,10 +57,9 @@
     <string name="detail_delete">Smazat transakci</string>
     <string name="action_back">Zpět</string>
 
-    <string name="store_headline_dashboard">Mějte své finance pod kontrolou.\n\nUž nezmeškáte\nžádnou platbu.</string>
-    <string name="store_headline_transactions">Mějte své finance pod kontrolou.</string>
-    <string name="store_subtitle_transactions">Každá platba do detailu.</string>
-    <string name="store_headline_dark">Šetrné k očím, ve dne i v noci.</string>
-    <string name="store_headline_feature">Mějte své finance pod kontrolou.</string>
-    <string name="store_subtitle_feature">Všechny účty na jednom místě.</string>
+    <string name="store_headline_dashboard">Týden v číslech</string>
+    <string name="store_headline_transactions">Každá platba pod lupou</string>
+    <string name="store_headline_dark">Po setmění</string>
+    <string name="store_headline_feature">Vaše finance</string>
+    <string name="store_subtitle_feature">Týdenní přehled výdajů.</string>
 </resources>

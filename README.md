@@ -1,317 +1,136 @@
-# compose-play-store-assets
+# Compose Play Store Assets
 
-Generate Play Store screenshots, app icons and feature graphics with Jetpack Compose.
-Design each image in Android Studio with `@Preview`, then run `generatePlayStoreAssets`
-to render PNGs on the JVM without an emulator. The plugin checks the images locally.
-You choose which files to upload to Google Play.
+**Generate localized Google Play Store assets directly from Jetpack Compose previews.**
 
-## Installation
+[![Maven Central 0.1.0](https://img.shields.io/badge/Maven_Central-0.1.0-6544ba)](https://repo.maven.apache.org/maven2/io/github/filipdal/composeplaystoreassets/compose-play-store-assets/0.1.0/)
+[![License Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-285b58)](LICENSE)
 
-Version 0.1.0 is in pre-release. Follow the [local Maven instructions](PUBLISHING.md#try-a-local-build-from-mavenlocal) to try it now.
-For the public release, configure the Gradle Plugin Portal and Maven Central in
-`settings.gradle.kts` (a new Android Studio project already has them):
+<p align="center">
+  <img src="docs/images/dashboard.webp" width="32%" alt="Weekly spending in a cropped phone mockup">
+  <img src="docs/images/payment.webp" width="32%" alt="Payment details in a full phone mockup">
+  <img src="docs/images/dark.webp" width="32%" alt="The dashboard in dark mode">
+</p>
+
+Wrap an existing screen in a store preview, then run one Gradle task whenever your UI or translations change. The [sample app](sample-app/) generated every example on this page.
+
+- **Render on the JVM.** No emulator, KSP or custom test code. Asset generation runs separately from your unit tests.
+- **Reuse your Android resources.** Render headlines, screen text and formatted values for each locale.
+- **Design in Compose.** Start with a phone or tablet template, or draw your own app icon and feature graphic.
+- **Check assets in CI.** Catch invalid image dimensions, formats and file sizes before upload.
+
+[Quick start](#quick-start) · [API and configuration](docs/REFERENCE.md) · [Guide for AI coding agents](docs/AI_AGENTS.md)
+
+## Quick start
+
+To try the sample from this checkout, run `./gradlew :sample-app:generatePlayStoreAssets`. To use your own Compose app or library, follow these steps.
+
+### 1. Apply the Gradle plugin
+
+The runtime and renderer are on Maven Central at **0.1.0**. **Gradle Plugin Portal approval is pending.** For now, [clone the pinned checkout](docs/REFERENCE.md#current-setup) next to your project and add this line inside the existing `pluginManagement` block in `settings.gradle.kts`:
 
 ```kotlin
-// settings.gradle.kts
-pluginManagement {
-    repositories {
-        google {
-            content {
-                includeGroupByRegex("com\\.android.*")
-                includeGroupByRegex("com\\.google.*")
-                includeGroupByRegex("androidx.*")
-            }
-        }
-        mavenCentral()
-        gradlePluginPortal()
-    }
-}
-
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
+includeBuild("../compose-play-store-assets/compose-play-store-assets-gradle-plugin")
 ```
 
-Apply the plugin in every Android application or library module that contains assets, after the
-Android and Compose compiler plugins:
+With Google Maven and Maven Central enabled, add the plugin after the Android and Compose plugins in your module’s `build.gradle.kts`. It adds both libraries automatically.
 
 ```kotlin
-// app/build.gradle.kts
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.compose")
-    id("io.github.filipdal.composePlayStoreAssets") version "0.1.0"
+    // Existing Android and Compose plugins
+    id("io.github.filipdal.composePlayStoreAssets")
 }
 ```
 
-That is all. The plugin adds the runtime library
-(`io.github.filipdal.composeplaystoreassets:compose-play-store-assets`, same version as the plugin)
-to `implementation` for you, so do not declare it yourself. It also adds the renderer, but only to
-an isolated render classpath (see [Isolation from your tests](#isolation-from-your-tests)). You do
-not apply KSP and you write no test code.
+### 2. Annotate a preview
 
-## Usage
-
-Annotate a composable with `@PlayStoreAsset`. Its `@Preview` `widthDp` / `heightDp` set the image
-size, with 1 dp = 1 px (1080×1920 when there is no `@Preview`).
+Add this top-level function alongside your previews in `src/main`. Replace `SampleApp()` with the screen and fixed data from your preview.
 
 ```kotlin
-@PlayStoreAsset(name = "dashboard_phone")
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
+import io.github.filipdal.composeplaystoreassets.PlayStoreAsset
+import io.github.filipdal.composeplaystoreassets.templates.ShowcaseTemplate
+
+@PlayStoreAsset(name = "overview")
 @Preview(widthDp = 1080, heightDp = 1920)
 @Composable
-fun DashboardPhoneAsset() {
-    Column(Modifier.fillMaxSize().background(Color(0xFFB4D9EF))) {
-        Text(stringResource(R.string.store_headline_dashboard), fontSize = 92.sp)
-        DeviceMockup(
-            modifier = Modifier.fillMaxWidth(0.8f),
-            displayConfig = DisplayConfig.Phone,
-            frameConfig = FrameConfig(
-                frameColor = Color.Black,
-                frameThickness = 12.dp,
-                frameCornerRadius = 36.dp,
-                shadowSize = 24.dp,
-            ),
-            statusBar = { SystemStatusBar() },
-            navigationBar = { SystemNavigationBar() },
-        ) {
-            DashboardScreen(state = MockData.dashboard)
-        }
+fun OverviewAsset() {
+    ShowcaseTemplate(headline = "Your week in numbers") {
+        SampleApp()
     }
 }
 ```
 
-```
-./gradlew generatePlayStoreAssets
-→ app/build/outputs/play-store-assets/dashboard_phone.png
-```
+Prefer to keep listing code and fixtures out of regular builds? [Use the dedicated source set](docs/REFERENCE.md#isolation-from-your-tests).
 
-With product flavors, each flavor writes to `build/outputs/play-store-assets/<flavor>/`.
+### 3. Generate the PNG
 
-For the common layout of a headline above a device, use a ready-made template instead of building
-it yourself. Padding and font sizes scale with the canvas:
-
-```kotlin
-@PlayStoreAsset(name = "transactions_phone")
-@Preview(widthDp = 1080, heightDp = 1920)
-@Composable
-fun TransactionsPhoneAsset() {
-    ShowcaseTemplate(
-        headline = stringResource(R.string.store_headline_transactions),
-        subtitle = stringResource(R.string.store_subtitle_transactions),
-        background = SolidColor(Color(0xFFB4D9EF)),
-        statusBar = { SystemStatusBar() },
-        navigationBar = { SystemNavigationBar() },
-    ) {
-        TransactionsScreen(state = MockData.transactions)
-    }
-}
+```sh
+./gradlew :app:generatePlayStoreAssets
 ```
 
-The runtime library provides:
+### 4. Open the result
 
-- `@PlayStoreAsset(name)`: marks an asset. `name` is the PNG file name.
-- `DeviceMockup`: shows your screen content in a simulated device, with an optional frame and shadow.
-  Its optional `statusBar` slot draws a status bar on top of the content, in the top
-  `statusBarHeight` of the screen: `DeviceMockup(statusBar = { SystemStatusBar() }) { ... }`.
-  Without it nothing is drawn there and the app's own background shows. The `navigationBar` slot
-  does the same in the bottom `navigationBarHeight`:
-  `DeviceMockup(navigationBar = { SystemNavigationBar() }) { ... }`.
-- `SystemStatusBar`: a ready-made, platform-neutral status bar for that slot, with a clock on the
-  start side and wifi, signal and battery icons on the end side. `time`, `contentColor` (dark in
-  light mode, light in dark mode by default), `backgroundColor`, `signalLevel`, `wifiLevel`,
-  `batteryLevel` and `isCharging` are customizable, and it scales with the bar height. Pass your
-  own composable to the slot for a different look.
-- `SystemNavigationBar`: a ready-made navigation bar for the `navigationBar` slot, in
-  `SystemNavigationBarStyle.Gesture` (a centered handle, the default, for the default 24 dp bar)
-  or `ThreeButton` (back, home and recents, usually with `navigationBarHeight = 48.dp`).
-  `contentColor` (follows dark mode like `SystemStatusBar`) and `backgroundColor` are
-  customizable, and it scales with the bar height.
-- `DisplayConfig`: the simulated display (`Phone`, `Tablet7`, `Tablet10` presets, or your own).
-  `screenWidth` / `screenHeight`, `densityDpi`, `fontScale` and `isDarkMode` reach the content
-  through `LocalConfiguration` and `LocalDensity`, so `isSystemInDarkTheme()` follows `isDarkMode`.
-  `LocalContext` resources use the same configuration, so `stringResource`, `colorResource`,
-  `painterResource` and qualifiers such as `values-night` or `drawable-night` follow it too.
-  `statusBarHeight` and `navigationBarHeight` (24 dp each by default, `0.dp` for none) become the
-  content's `WindowInsets.statusBars` / `navigationBars`, so edge-to-edge screens keep their top
-  and bottom bars clear of the system bars as on a real phone, and host window insets never leak in.
-- `FrameConfig`: frame color, thickness, corner radius and shadow.
-- Templates in `io.github.filipdal.composeplaystoreassets.templates`: `ShowcaseTemplate` (headline
-  and optional subtitle on top, the device fitted below) and `CroppedShowcaseTemplate` (a larger
-  device that bleeds off the bottom edge). Both take a `background` brush, text styles,
-  `displayConfig`, `frameConfig` and the `statusBar` / `navigationBar` slots of `DeviceMockup`, and
-  have an overload with a `headline` slot for your own composable. `ShowcaseTemplateDefaults` holds
-  their default background, text styles and phone frame.
+[View the full-size example](docs/images/overview.webp) or open `app/build/outputs/play-store-assets/overview.png`. Each preview dp becomes one output pixel.
 
-The build fails, listing every problem, when two assets share a `name`, a `name` is not a valid file
-name (letters, digits, `.`, `_`, `-`), an annotated function is private, not `@Composable`,
-declared in a class instead of at top level or in an `object`, has parameters without default
-values or more than one `@Preview`, or when no asset is found at all.
+<img src="docs/images/overview.webp" width="220" alt="Quick-start output with the default frame, background and headline">
 
-### Feature graphic
+## Localized screenshots
 
-A feature graphic is an asset with the size 1024×500. `FeatureGraphicTemplate` lays it out in
-landscape: the headline (and an optional subtitle) on the left, a device on the right. Set
-`deviceRotation` (degrees) to tilt the device, and `deviceCropped = true` for a larger device that
-bleeds off the bottom edge. For a logo or other custom content on the left, use the overload with
-a `headline` slot.
-
-```kotlin
-@PlayStoreAsset(name = "feature_graphic")
-@Preview(widthDp = 1024, heightDp = 500)
-@Composable
-fun FeatureGraphicAsset() {
-    FeatureGraphicTemplate(
-        headline = stringResource(R.string.store_headline),
-        subtitle = stringResource(R.string.store_subtitle),
-        background = SolidColor(Color(0xFFB4D9EF)),
-        deviceRotation = 8f,
-        deviceCropped = true,
-        statusBar = { SystemStatusBar() },
-    ) {
-        DashboardScreen(state = MockData.dashboard)
-    }
-}
-```
-
-The image is written as a 24-bit PNG without alpha, as Google Play requires (see below).
-
-### Locales
-
-Store listings are localized, so screenshots usually are too. List the locales in the build script,
-as BCP 47 language tags, and every asset is rendered once per locale:
-
-```kotlin
-// app/build.gradle.kts
-playStoreAssets {
-    locales.set(listOf("en-US", "de-DE", "cs-CZ"))
-}
-```
-
-```
-./gradlew generatePlayStoreAssets
-→ app/build/outputs/play-store-assets/en-US/dashboard_phone.png
-→ app/build/outputs/play-store-assets/de-DE/dashboard_phone.png
-→ app/build/outputs/play-store-assets/cs-CZ/dashboard_phone.png
-```
-
-Each folder is named exactly as its tag is written, so use the Play Console locale codes (`en-US`,
-`es-419`, ...) to hand the folders to Gradle Play Publisher or fastlane as they are. With product
-flavors the locale folders are inside the flavor folder. The list is empty by default, which keeps
-one image per asset and no locale folder.
-
-The locale applies to the whole render, inside `DeviceMockup` too: `stringResource` and other
-resources resolve your `values-<lang>` translations, `LocalConfiguration.current.locales` and the
-default `java.util.Locale` (number, currency and date formatting) follow it, and right-to-left
-languages such as `ar` lay out right to left when your app declares `android:supportsRtl="true"`,
-as on a device. Write headlines with `stringResource` to translate them too. An invalid tag fails
-the build with a message that names it. The [Google Play checks](#google-play-checks) run on every
-locale's images and name the folder, for example `cs-CZ/dashboard_phone`.
-
-### Google Play checks
-
-After rendering, every image is classified by its size and checked against the Google Play upload
-rules of its class
-([Play Console Help: Add preview assets](https://support.google.com/googleplay/android-developer/answer/9866151)):
-
-| Size | Class | Rules |
-|---|---|---|
-| 1024×500 | Feature graphic | JPEG or 24-bit PNG (no alpha) |
-| 512×512 | App icon | 32-bit PNG (with alpha), at most 1024 KB |
-| anything else | Screenshot | JPEG or 24-bit PNG (no alpha); each side from 320 px to 3840 px; the long side at most 2.3× the short side; at most 8 MB |
-
-Feature graphics and screenshots are flattened onto white and written as 24-bit PNGs, so they never
-have an alpha channel. Icons keep their alpha.
-
-`generatePlayStoreAssets` fails with one message that lists every problem of every asset, for
-example `dashboard_phone (400x2000): long side is more than 2.3x the short side`. To get warnings
-instead and keep the images:
-
-```kotlin
-// app/build.gradle.kts
-playStoreAssets {
-    failOnPlayStoreViolations.set(false)
-}
-```
-
-## Isolation from your tests
-
-Rendering runs in a `playStoreAssets` build type based on `debug`. By default the runtime is
-available in `main`, so its Compose dependencies participate in ordinary version resolution.
-To keep both the runtime and your listing code out of regular app builds and tests, put all
-assets and their fixtures in `src/playStoreAssets/kotlin` and configure the module:
+Replace the literal headline with `stringResource(R.string.store_headline_dashboard)` and translate that resource alongside your UI strings. In the module build script, choose the listing locales.
 
 ```kotlin
 playStoreAssets {
-    includeInMain.set(false)
+    locales.set(listOf("en-US", "cs-CZ", "es-ES"))
 }
 ```
 
-Select the `playStoreAssets` build variant to edit those previews in Android Studio.
-The plugin adds Compose `ui-tooling` to that variant. If Studio reports a layout fidelity
-warning for `createConfigurationContext`, check device-specific resources in the generated PNGs.
-The following apply in both modes:
+<p align="center">
+  <img src="docs/images/dashboard.webp" width="32%" alt="English dashboard with US dollars">
+  <img src="docs/images/czech.webp" width="32%" alt="Czech dashboard with Czech crowns">
+  <img src="docs/images/spanish.webp" width="32%" alt="Spanish dashboard with euros">
+</p>
 
-- `test`, `check`, `testDebugUnitTest` and every other test task of yours never render assets, and
-  `generatePlayStoreAssets` never runs your tests. Your `src/test` sources are not even compiled for
-  the render task.
-- Robolectric, Roborazzi, JUnit and ClassGraph from the renderer are only on
-  `playStoreAssetsUnitTestRuntimeClasspath`, never on `debugUnitTestRuntimeClasspath`,
-  `releaseRuntimeClasspath` or any other variant.
-- The plugin leaves `testOptions` (including `isIncludeAndroidResources`) and your unit test
-  tasks unchanged. When the Roborazzi plugin is present, its aggregate `recordRoborazzi`,
-  `compareRoborazzi`, `verifyRoborazzi` and `verifyAndRecordRoborazzi` tasks exclude the
-  asset variant. Use `generatePlayStoreAssets` for listing images.
-- The asset variant includes `androidx.activity:activity-compose` for the renderer's host activity.
-  Its resources are merged only for the asset variant, including in library modules.
+The same [dashboard composition](sample-app/src/main/kotlin/io/github/filipdal/composeplaystoreassets/sample/playstoreassets/PlayStoreAssets.kt) renders in English, Czech and Spanish. Each tag gets a folder, such as `cs-CZ/dashboard_phone.png`. With flavors, the flavor folder comes first.
 
-The plugin's functional tests (Gradle TestKit) check the first point against a temporary consumer
-build with an application and a library module.
+## Templates and asset types
 
-**Version alignment.** The renderer does not change your test dependencies. Only the isolated
-render classpath sees both: `testImplementation` dependencies also apply to the `playStoreAssets`
-unit test, so if you declare, say, Robolectric 4.14.1 and the renderer needs 4.16, Gradle's normal
-conflict resolution picks the higher one (4.16) for rendering only. To pin a version for rendering,
-use `testPlayStoreAssetsImplementation` or a resolution strategy on
-`playStoreAssetsUnitTestRuntimeClasspath`.
+Use `ShowcaseTemplate` for the whole device, as in the payment screenshot above. Use `CroppedShowcaseTemplate` for a closer look at the top of a screen. Switch `displayConfig` from `DisplayConfig.Phone` to `Tablet7` or `Tablet10` to show a wider layout.
+
+<p align="center">
+  <img src="docs/images/tablet.webp" align="middle" width="32%" alt="Dashboard on a 10-inch tablet with three-button navigation">
+  <img src="docs/images/feature_graphic.png" align="middle" width="62%" alt="Feature graphic with a tilted phone and headline">
+</p>
+
+<img src="docs/images/app_icon.png" width="84" alt="Sample app icon with three chart bars">
+
+Use `FeatureGraphicTemplate` on a 1024 × 500 canvas. For an icon, draw a 512 × 512 preview. The renderer preserves icon alpha and flattens screenshots and feature graphics to RGB. See [Google Play checks](docs/REFERENCE.md#google-play-checks).
+
+## CI/CD
+
+On an Android runner, check out your app and configure Java and the Android SDK. While using the included build, also check out the pinned plugin repository at the path used in settings. Then add these GitHub Actions steps:
+
+```yaml
+- run: ./gradlew :app:generatePlayStoreAssets
+- uses: actions/upload-artifact@v7
+  with:
+    name: play-store-assets
+    path: app/build/outputs/play-store-assets/**/*.png
+    if-no-files-found: error
+```
+
+Review the PNGs before sending them to Google Play. The plugin only generates and validates files. See the [sample workflow](.github/workflows/ci.yml).
 
 ## Compatibility
 
-| | Requirement | Notes |
-|---|---|---|
-| Consumer `minSdk` | 23 or higher | Enforced: the runtime library declares minSdk 23. |
-| JDK | 17 or higher | Enforced: the plugin is compiled for Java 17, and Gradle 9 and AGP 9 need 17. Tested with JDK 25. |
-| Android Gradle Plugin | Tested with 9.1.1 | Earlier versions are not tested. |
-| Gradle | Tested with 9.4.1 | Earlier versions are not tested. |
-| Kotlin (and Compose compiler plugin) | Tested with 2.3.20 | Earlier versions are not tested. |
-| Compose BOM | Tested with 2026.03.01 | |
-| `compileSdk` | Tested with 36 | |
+The runtime declares **minSdk 23**. The plugin targets **Java 17**. Both Android application and library modules are supported.
 
-Both `com.android.application` and `com.android.library` modules are supported.
+Tested together with JDK 25, Android Gradle Plugin 9.1.1, Gradle 9.4.1, Kotlin and Compose compiler plugin 2.3.20, Compose BOM 2026.03.01 and compileSdk 36. Earlier combinations are unverified.
 
-## Modules
+## Documentation and credits
 
-| Module | Kind | Contents |
-|---|---|---|
-| `compose-play-store-assets` | Android library (Maven Central) | `@PlayStoreAsset`, `DeviceMockup`, `SystemStatusBar`, `SystemNavigationBar`, `DisplayConfig`, `FrameConfig`, showcase templates |
-| `compose-play-store-assets-renderer` | Android library (Maven Central) | Classpath scanner and render entry point; only on the isolated render classpath |
-| `compose-play-store-assets-gradle-plugin` | Gradle plugin (included build, Gradle Plugin Portal) | Build type, dependency wiring, tasks |
-| `sample-app` | Android app | Mock finance app with en/cs/es strings, used as the end-to-end demo |
+[Reference](docs/REFERENCE.md) · [Troubleshooting](docs/REFERENCE.md#troubleshooting) · [Agent prompt](docs/AI_AGENTS.md#copyable-prompt) · [Changelog](CHANGELOG.md) · [Publishing](PUBLISHING.md)
 
-See the [changelog](CHANGELOG.md) and [publishing guide](PUBLISHING.md).
+[Robolectric](https://robolectric.org/) runs Android code on the JVM and [Roborazzi](https://github.com/takahirom/roborazzi) captures the rendered UI.
 
-## Run the sample
-
-```
-./gradlew :sample-app:generatePlayStoreAssets
-```
-
-PNGs appear in `sample-app/build/outputs/play-store-assets/en-US/` and `cs-CZ/`. To run it against artifacts published
-to mavenLocal instead of the local projects, see [PUBLISHING.md](PUBLISHING.md#try-a-local-build-from-mavenlocal).
-
-## License
-
-[Apache License 2.0](LICENSE)
+Licensed under [Apache 2.0](LICENSE).
