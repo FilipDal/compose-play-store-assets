@@ -93,16 +93,21 @@ jobs:
             exit 1
           fi
           unset key
-          if ! normalized_key="$(
-            printf '%s\n' "$ORG_GRADLE_PROJECT_signingInMemoryKeyPassword" |
-              gpg --batch --pinentry-mode loopback --passphrase-fd 0 --armor --export-secret-keys 2>/dev/null
-          )" || [[ "$normalized_key" != '-----BEGIN PGP PRIVATE KEY BLOCK-----'* ]]; then
+          fingerprint="$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" && !found { print $10; found=1 }')"
+          test -n "$fingerprint"
+          printf 'Compose Play Store Assets signing check\n' > "$GNUPGHOME/signing-check.txt"
+          if ! printf '%s\n' "$ORG_GRADLE_PROJECT_signingInMemoryKeyPassword" |
+              gpg --batch --pinentry-mode loopback --passphrase-fd 0 --local-user "$fingerprint" \
+                --detach-sign "$GNUPGHOME/signing-check.txt" >/dev/null 2>&1; then
             echo "::error::GnuPG imported the key but could not unlock it. Check SIGNING_IN_MEMORY_KEY_PASSWORD."
             exit 1
           fi
-          export ORG_GRADLE_PROJECT_signingInMemoryKey="$normalized_key"
-          unset normalized_key
-          ./gradlew --no-daemon publishToMavenCentral
+          unset ORG_GRADLE_PROJECT_signingInMemoryKey ORG_GRADLE_PROJECT_signingInMemoryKeyId
+          passphrase="$ORG_GRADLE_PROJECT_signingInMemoryKeyPassword"
+          unset ORG_GRADLE_PROJECT_signingInMemoryKeyPassword
+          env "ORG_GRADLE_PROJECT_signing.gnupg.passphrase=$passphrase" \
+            ./gradlew --no-daemon -PuseReleaseGpg=true -Psigning.gnupg.executable=gpg \
+              "-Psigning.gnupg.keyName=$fingerprint" publishToMavenCentral
 
       - name: Verify the AARs are publicly available
         if: inputs.phase != 'stage-central'

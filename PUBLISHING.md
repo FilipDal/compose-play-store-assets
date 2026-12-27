@@ -30,6 +30,9 @@ or in `~/.gradle/gradle.properties` (your machine). An environment variable
 Signing is enabled only when `signingInMemoryKey` is set, so local builds and `publishToMavenLocal`
 work without a key.
 
+The GitHub release workflow imports the armored key into a temporary GnuPG home, checks
+that it can sign, and enables Gradle's GnuPG signer with `-PuseReleaseGpg=true`.
+
 ## Release
 
 1. Set `VERSION_NAME` in `gradle.properties` (one version for all three artifacts).

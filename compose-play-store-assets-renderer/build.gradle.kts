@@ -72,7 +72,13 @@ mavenPublishing {
     )
     publishToMavenCentral()
     // Sign only when a key is configured (see PUBLISHING.md), so local builds work without one.
-    if (providers.gradleProperty("signingInMemoryKey").isPresent) {
+    if (providers.gradleProperty("signingInMemoryKey").isPresent ||
+        providers.gradleProperty("useReleaseGpg").orNull == "true"
+    ) {
         signAllPublications()
     }
+}
+
+if (providers.gradleProperty("useReleaseGpg").orNull == "true") {
+    extensions.configure<org.gradle.plugins.signing.SigningExtension> { useGpgCmd() }
 }
