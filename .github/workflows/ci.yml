@@ -18,6 +18,10 @@ jobs:
     name: Build, API check, functional tests, sample assets
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      # Robolectric downloads Android SDK jars outside Gradle's repository configuration.
+      # Use the same Maven Central endpoint as Gradle, including in TestKit builds.
+      JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2
     steps:
       - uses: actions/checkout@v7
 
