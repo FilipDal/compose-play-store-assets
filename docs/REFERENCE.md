@@ -4,28 +4,17 @@
 
 ## Installation
 
+Version 0.1.0 is available on the
+[Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.filipdal.composePlayStoreAssets/0.1.0).
 The [runtime](https://repo.maven.apache.org/maven2/io/github/filipdal/composeplaystoreassets/compose-play-store-assets/0.1.0/)
 and [renderer](https://repo.maven.apache.org/maven2/io/github/filipdal/composeplaystoreassets/compose-play-store-assets-renderer/0.1.0/)
-are on Maven Central at 0.1.0. Gradle Plugin Portal approval is pending.
+are on Maven Central.
 
-### Current setup
-
-From the directory containing your Android project, clone this repository as a sibling
-and pin the plugin source to the 0.1.0 build. Keep the whole checkout because the
-plugin reads the parent version catalog and Gradle properties.
-
-```sh
-git clone https://github.com/FilipDal/compose-play-store-assets.git
-git -C compose-play-store-assets checkout b921a644ad6158173fe827661e86ace95f341067
-```
-
-Merge the following into your existing settings. Keep your existing repositories and filters.
-The included build supplies only the plugin. Gradle resolves both Android libraries from Maven Central.
+Merge these repositories into your existing `settings.gradle.kts` if needed.
 
 ```kotlin
 // settings.gradle.kts
 pluginManagement {
-    includeBuild("../compose-play-store-assets/compose-play-store-assets-gradle-plugin")
     repositories {
         google {
             content {
@@ -56,7 +45,7 @@ Android and Compose compiler plugins:
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("io.github.filipdal.composePlayStoreAssets")
+    id("io.github.filipdal.composePlayStoreAssets") version "0.1.0"
 }
 ```
 
@@ -66,14 +55,8 @@ to `implementation` for you, so do not declare it yourself. It also adds the ren
 an isolated render classpath (see [Isolation from your tests](#isolation-from-your-tests)). You do
 not apply KSP and you write no test code.
 
-### After Plugin Portal approval
-
-Once version 0.1.0 resolves from the Gradle Plugin Portal, remove the included build, keep `gradlePluginPortal()` and replace
-the module plugin line with:
-
-```kotlin
-id("io.github.filipdal.composePlayStoreAssets") version "0.1.0"
-```
+If you previously used the temporary sibling checkout, remove its `includeBuild` entry
+when switching to the published plugin.
 
 ## Usage
 
@@ -308,7 +291,7 @@ use `testPlayStoreAssetsImplementation` or a resolution strategy on
 
 | Symptom | Check |
 |---|---|
-| Plugin not found | While approval is pending, check the sibling checkout and the path in `pluginManagement`. Omit the plugin version for this setup. |
+| Plugin not found | Check the plugin ID and version, and confirm `gradlePluginPortal()` is in `pluginManagement.repositories`. Keep Maven Central enabled for the Android libraries. |
 | No assets found | Run the task in the module containing the previews. Use a non-private top-level function or an object member, with at most one direct `@Preview`. |
 | Unresolved preview imports | Keep `androidx.compose.ui:ui-tooling-preview` available to the source set. With `includeInMain = false`, move the assets out of `main` and select the asset variant. |
 | Missing translations | Check resource qualifiers and hardcoded text, including headlines and preview data. Android falls back to default resources. |
@@ -335,7 +318,7 @@ Both `com.android.application` and `com.android.library` modules are supported.
 |---|---|---|
 | `compose-play-store-assets` | Android library (Maven Central) | `@PlayStoreAsset`, `DeviceMockup`, `SystemStatusBar`, `SystemNavigationBar`, `DisplayConfig`, `FrameConfig`, showcase templates |
 | `compose-play-store-assets-renderer` | Android library (Maven Central) | Classpath scanner and render entry point; only on the isolated render classpath |
-| `compose-play-store-assets-gradle-plugin` | Gradle plugin (included build, Portal approval pending) | Build type, dependency wiring, tasks |
+| `compose-play-store-assets-gradle-plugin` | Gradle plugin (Gradle Plugin Portal) | Build type, dependency wiring, tasks |
 | `sample-app` | Android app | Mock finance app with en/cs/es strings, used as the end-to-end demo |
 
 See the [changelog](../CHANGELOG.md) and [publishing guide](../PUBLISHING.md).

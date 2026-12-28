@@ -26,18 +26,15 @@ To try the sample from this checkout, run `./gradlew :sample-app:generatePlaySto
 
 ### 1. Apply the Gradle plugin
 
-The runtime and renderer are on Maven Central at **0.1.0**. **Gradle Plugin Portal approval is pending.** For now, [clone the pinned checkout](docs/REFERENCE.md#current-setup) next to your project and add this line inside the existing `pluginManagement` block in `settings.gradle.kts`:
-
-```kotlin
-includeBuild("../compose-play-store-assets/compose-play-store-assets-gradle-plugin")
-```
-
-With Google Maven and Maven Central enabled, add the plugin after the Android and Compose plugins in your module’s `build.gradle.kts`. It adds both libraries automatically.
+With `gradlePluginPortal()` enabled in `pluginManagement.repositories`, add the
+[Gradle plugin](https://plugins.gradle.org/plugin/io.github.filipdal.composePlayStoreAssets/0.1.0)
+after the Android and Compose plugins in your module's `build.gradle.kts`. The plugin adds
+the runtime and renderer from Maven Central. See [repository setup](docs/REFERENCE.md#installation).
 
 ```kotlin
 plugins {
     // Existing Android and Compose plugins
-    id("io.github.filipdal.composePlayStoreAssets")
+    id("io.github.filipdal.composePlayStoreAssets") version "0.1.0"
 }
 ```
 
@@ -108,7 +105,7 @@ Use `FeatureGraphicTemplate` on a 1024 × 500 canvas. For an icon, draw a 512 ×
 
 ## CI/CD
 
-On an Android runner, check out your app and configure Java and the Android SDK. While using the included build, also check out the pinned plugin repository at the path used in settings. Then add these GitHub Actions steps:
+On an Android runner, check out your app and configure Java and the Android SDK. Then add these GitHub Actions steps:
 
 ```yaml
 - run: ./gradlew :app:generatePlayStoreAssets
