@@ -55,7 +55,10 @@ Run the Release workflow manually from `main` for each phase. Keep `main` on the
 4. After the Portal approves the plugin and a consumer resolves it from public repositories, run
    `github-release` to create the tag and release notes.
 
-Repository secrets (Settings > Secrets and variables > Actions), passed to the variables above:
+Set the following secrets in the GitHub `release` environment (Settings > Environments > release).
+The environment allows deployments from `main` only. If migrating an existing setup, add all
+values to the environment before deleting the corresponding repository secrets. GitHub does
+not expose existing secret values.
 
 | Secret | Passed as |
 |---|---|
